@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { hapticSelection } from '../services/haptics'
 
 interface RepsPickerProps {
   reps: number
@@ -134,6 +135,7 @@ export const RepsPicker: React.FC<RepsPickerProps> = ({
                 aria-label={`${value} repeticiones`}
                 aria-pressed={dist === 0}
                 onClick={() => {
+                  hapticSelection()
                   lastEmittedRepsRef.current = null
                   onChange(value)
                 }}

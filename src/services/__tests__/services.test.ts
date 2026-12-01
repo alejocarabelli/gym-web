@@ -40,14 +40,92 @@ function localDate(y: number, m: number, d: number, h = 12, min = 0): number {
 }
 
 describe('L-09 · Catalog sync & exercises.json integrity', () => {
-  it('loads all 78 exercises without duplicating on second sync', () => {
+  it('loads all 80 exercises without duplicating on second sync', () => {
     const empty = createEmptyAppData(1000)
     const synced1 = syncCatalog(empty, catalog, 2000)
-    expect(synced1.exercises.length).toBe(78)
+    expect(synced1.exercises.length).toBe(80)
     expect(synced1.preferences.lastCatalogVersion).toBe(catalog.version)
 
     const synced2 = syncCatalog(synced1, catalog, 3000)
-    expect(synced2.exercises.length).toBe(78)
+    expect(synced2.exercises.length).toBe(80)
+  })
+
+  it('imports a full 5-day routine referencing all catalog keys including assisted-pull-up and leg-press-high-feet', () => {
+    const synced = syncCatalog(createEmptyAppData(1000), catalog, 1000)
+    const routineJson = JSON.stringify({
+      name: '5 días · Brazos, pecho y espalda',
+      sessions: [
+        {
+          name: 'Lunes · Pecho, hombros y tríceps',
+          exercises: [
+            { catalogKey: 'bench-press', sets: 4, reps: 8, restSeconds: 120 },
+            { catalogKey: 'incline-dumbbell-press', sets: 3, reps: 10, restSeconds: 90 },
+            { catalogKey: 'overhead-press', sets: 3, reps: 10, restSeconds: 120 },
+            { catalogKey: 'lateral-raise', sets: 3, reps: 12, restSeconds: 60 },
+            { catalogKey: 'skull-crusher', sets: 3, reps: 12, restSeconds: 60 },
+            { catalogKey: 'overhead-triceps-extension', sets: 3, reps: 12, restSeconds: 60 },
+            { catalogKey: 'triceps-pushdown', sets: 3, reps: 12, restSeconds: 60 },
+          ],
+        },
+        {
+          name: 'Martes · Espalda y bíceps',
+          exercises: [
+            { catalogKey: 'lat-pulldown', sets: 4, reps: 10, restSeconds: 90 },
+            { catalogKey: 'machine-row', sets: 3, reps: 12, restSeconds: 90 },
+            { catalogKey: 'assisted-pull-up', sets: 3, reps: 10, restSeconds: 90 },
+            { catalogKey: 'barbell-curl', sets: 3, reps: 10, restSeconds: 60 },
+            { catalogKey: 'incline-dumbbell-curl', sets: 3, reps: 12, restSeconds: 60 },
+            { catalogKey: 'hammer-curl', sets: 3, reps: 12, restSeconds: 60 },
+          ],
+        },
+        {
+          name: 'Miércoles · Pierna',
+          exercises: [
+            { catalogKey: 'back-squat', sets: 4, reps: 8, restSeconds: 120 },
+            { catalogKey: 'hip-thrust', sets: 4, reps: 10, restSeconds: 120 },
+            { catalogKey: 'leg-extension', sets: 3, reps: 12, restSeconds: 60 },
+            { catalogKey: 'seated-leg-curl', sets: 3, reps: 12, restSeconds: 60 },
+            { catalogKey: 'hip-abduction', sets: 3, reps: 15, restSeconds: 60 },
+            { catalogKey: 'leg-press-high-feet', sets: 3, reps: 12, restSeconds: 90 },
+          ],
+        },
+        {
+          name: 'Jueves · Pecho, hombros y tríceps',
+          exercises: [
+            { catalogKey: 'incline-dumbbell-press', sets: 4, reps: 10, restSeconds: 90 },
+            { catalogKey: 'chest-press-machine', sets: 3, reps: 10, restSeconds: 90 },
+            { catalogKey: 'pec-deck', sets: 3, reps: 12, restSeconds: 60 },
+            { catalogKey: 'lateral-raise', sets: 4, reps: 12, restSeconds: 60 },
+            { catalogKey: 'skull-crusher', sets: 3, reps: 12, restSeconds: 60 },
+            { catalogKey: 'triceps-pushdown', sets: 3, reps: 12, restSeconds: 60 },
+            { catalogKey: 'overhead-triceps-extension', sets: 3, reps: 12, restSeconds: 60 },
+          ],
+        },
+        {
+          name: 'Viernes · Espalda y bíceps',
+          exercises: [
+            { catalogKey: 'assisted-pull-up', sets: 4, reps: 10, restSeconds: 90 },
+            { catalogKey: 'close-grip-lat-pulldown', sets: 3, reps: 12, restSeconds: 90 },
+            { catalogKey: 'machine-row', sets: 3, reps: 12, restSeconds: 90 },
+            { catalogKey: 'barbell-curl', sets: 3, reps: 10, restSeconds: 60 },
+            { catalogKey: 'incline-dumbbell-curl', sets: 3, reps: 12, restSeconds: 60 },
+            { catalogKey: 'hammer-curl', sets: 3, reps: 12, restSeconds: 60 },
+          ],
+        },
+      ],
+    })
+    const res = parseAndApplyImport(routineJson, synced, 2000)
+    expect(res.kind).toBe('routineImported')
+    if (res.kind === 'routineImported') {
+      expect(res.data.routines.length).toBe(1)
+      expect(res.data.routines[0].isActive).toBe(true)
+      expect(res.data.routines[0].sessions.length).toBe(5)
+      const totalPlanned = res.data.routines[0].sessions.reduce(
+        (acc, s) => acc + s.exercises.length,
+        0,
+      )
+      expect(totalPlanned).toBe(32)
+    }
   })
 
   it('updates imageName on new catalog version without overwriting weightStepOverride or isArchived', () => {

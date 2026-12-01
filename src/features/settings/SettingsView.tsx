@@ -3,6 +3,7 @@ import { LIMITS } from '../../models/types'
 import { parseAndApplyImport, serializeBackup } from '../../services/backupService'
 import { startOfWeek } from '../../services/calendar'
 import { formatClock, formatSpokenDuration } from '../../services/format'
+import { hapticSelection, hapticSuccess } from '../../services/haptics'
 import { restoreExercise } from '../../services/routineService'
 import { goalForWeekStarting, setWeeklyGoal } from '../../services/weeklyGoals'
 import { useApp } from '../../store/AppContext'
@@ -10,6 +11,7 @@ import {
   IconChevronLeft,
   IconChevronRight,
   IconDownload,
+  IconPencil,
   IconShare,
   IconShieldCheck,
 } from '../../components/Icons'
@@ -23,11 +25,12 @@ interface SettingsViewProps {
 
 /**
  * RF-30 · Settings: weekly goal (effective from current week), default rest, week start,
- * archived exercises, plus local storage status and JSON backup/restore (also supports D-128 routine JSON).
+ * archived exercises, plus local storage status and JSON backup/restore (file or clipboard paste).
  */
 export const SettingsView: React.FC<SettingsViewProps> = ({ open, onClose }) => {
   const { data, commit, replaceData, storagePersisted, isStandalone } = useApp()
-  const [subpage, setSubpage] = useState<'main' | 'archived'>('main')
+  const [subpage, setSubpage] = useState<'main' | 'archived' | 'paste'>('main')
+  const [pasteText, setPasteText] = useState('')
   const [notice, setNotice] = useState<string | null>(null)
   const fileInputRef = useRef<HTMLInputElement | null>(null)
 
@@ -55,14 +58,31 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ open, onClose }) => 
     window.setTimeout(() => setNotice(null), 3500)
   }
 
+  const applyRawImport = (raw: string): boolean => {
+    const res = parseAndApplyImport(raw, data)
+    if (res.kind === 'error') {
+      showToast(res.message)
+      return false
+    }
+    hapticSuccess()
+    if (res.kind === 'fullBackup') {
+      replaceData(res.data)
+      showToast('Datos restaurados correctamente')
+    } else {
+      commit(() => res.data)
+      showToast(`Rutina «${res.routineName}» importada y activada`)
+    }
+    return true
+  }
+
   const handleExport = async () => {
+    hapticSelection()
     const json = serializeBackup(data)
     const dateStamp = new Date().toISOString().slice(0, 10)
     const filename = `gym-respaldo-${dateStamp}.json`
     const blob = new Blob([json], { type: 'application/json' })
     const file = new File([blob], filename, { type: 'application/json' })
 
-    // Prefer native iOS Share Sheet when available so user can save directly to Files/iCloud Drive.
     if (
       typeof navigator !== 'undefined' &&
       typeof navigator.canShare === 'function' &&
@@ -97,18 +117,33 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ open, onClose }) => 
     if (!file) return
     try {
       const text = await file.text()
-      const res = parseAndApplyImport(text, data)
-      if (res.kind === 'error') {
-        showToast(res.message)
-      } else if (res.kind === 'fullBackup') {
-        replaceData(res.data)
-        showToast('Datos restaurados correctamente')
-      } else {
-        commit(() => res.data)
-        showToast(`Rutina «${res.routineName}» importada y activada`)
-      }
+      applyRawImport(text)
     } catch {
       showToast('No se pudo leer el archivo')
+    }
+  }
+
+  const handlePasteFromClipboard = async () => {
+    hapticSelection()
+    try {
+      if (navigator.clipboard && typeof navigator.clipboard.readText === 'function') {
+        const text = await navigator.clipboard.readText()
+        if (text.trim()) {
+          setPasteText(text)
+          return
+        }
+      }
+      showToast('Pegalo manteniendo presionado en el recuadro')
+    } catch {
+      showToast('Pegalo manteniendo presionado en el recuadro')
+    }
+  }
+
+  const handleConfirmPaste = () => {
+    if (!pasteText.trim()) return
+    if (applyRawImport(pasteText)) {
+      setPasteText('')
+      setSubpage('main')
     }
   }
 
@@ -117,13 +152,20 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ open, onClose }) => 
     onClose()
   }
 
+  const title =
+    subpage === 'archived'
+      ? 'Archivados'
+      : subpage === 'paste'
+        ? 'Pegar rutina (JSON)'
+        : 'Ajustes'
+
   return (
     <Sheet
       open={open}
       onClose={handleClose}
-      title={subpage === 'archived' ? 'Archivados' : 'Ajustes'}
+      title={title}
       leftAction={
-        subpage === 'archived' ? (
+        subpage !== 'main' ? (
           <button type="button" className="back-btn" onClick={() => setSubpage('main')}>
             <IconChevronLeft size={19} />
             <span>Ajustes</span>
@@ -156,13 +198,42 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ open, onClose }) => 
                   type="button"
                   className="icon-btn"
                   style={{ minHeight: 36, fontSize: 14 }}
-                  onClick={() => commit((prev) => restoreExercise(prev, ex.id))}
+                  onClick={() => {
+                    hapticSelection()
+                    commit((prev) => restoreExercise(prev, ex.id))
+                  }}
                 >
                   Restaurar
                 </button>
               </div>
             ))
           )}
+        </div>
+      ) : subpage === 'paste' ? (
+        <div className="stack-md">
+          <textarea
+            className="json-textarea"
+            placeholder='Pegá acá el código JSON de la rutina o copia de seguridad...'
+            value={pasteText}
+            onChange={(e) => setPasteText(e.target.value)}
+            aria-label="JSON de rutina o copia de seguridad"
+          />
+          <button
+            type="button"
+            className="btn-secondary"
+            style={{ width: '100%' }}
+            onClick={handlePasteFromClipboard}
+          >
+            Pegar del portapapeles
+          </button>
+          <button
+            type="button"
+            className="btn-primary btn-primary--solid"
+            disabled={!pasteText.trim()}
+            onClick={handleConfirmPaste}
+          >
+            Importar y activar
+          </button>
         </div>
       ) : (
         <div className="stack-md">
@@ -231,7 +302,8 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ open, onClose }) => 
                   aria-checked={weekStartsOnMonday}
                   aria-label="La semana empieza el lunes"
                   className={`ios-switch ${weekStartsOnMonday ? 'ios-switch--on' : ''}`}
-                  onClick={() =>
+                  onClick={() => {
+                    hapticSelection()
                     commit((prev) => ({
                       ...prev,
                       updatedAt: Date.now(),
@@ -240,7 +312,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ open, onClose }) => 
                         weekStartsOnMonday: !prev.preferences.weekStartsOnMonday,
                       },
                     }))
-                  }
+                  }}
                 >
                   <span className="ios-switch__thumb" />
                 </button>
@@ -253,7 +325,10 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ open, onClose }) => 
               <button
                 type="button"
                 className="list-row list-row--interactive"
-                onClick={() => setSubpage('archived')}
+                onClick={() => {
+                  hapticSelection()
+                  setSubpage('archived')
+                }}
               >
                 <span className="list-row__title">Ejercicios archivados</span>
                 <div className="list-row__trailing">
@@ -269,7 +344,10 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ open, onClose }) => 
             <div className="list-group">
               <div className="list-row">
                 <div className="list-row__main">
-                  <span className="list-row__title" style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                  <span
+                    className="list-row__title"
+                    style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}
+                  >
                     <IconShieldCheck size={17} />
                     Guardado automático local
                   </span>
@@ -286,6 +364,18 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ open, onClose }) => 
               <button
                 type="button"
                 className="list-row list-row--interactive list-row--accent"
+                onClick={() => {
+                  hapticSelection()
+                  setSubpage('paste')
+                }}
+              >
+                <IconPencil size={17} />
+                <span>Pegar rutina o respaldo (JSON)</span>
+              </button>
+
+              <button
+                type="button"
+                className="list-row list-row--interactive list-row--accent"
                 onClick={handleExport}
               >
                 <IconShare size={18} />
@@ -298,7 +388,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ open, onClose }) => 
                 onClick={() => fileInputRef.current?.click()}
               >
                 <IconDownload size={18} />
-                <span>Importar copia o rutina (.json)</span>
+                <span>Importar archivo (.json)</span>
               </button>
             </div>
             <div className="list-section__footer">

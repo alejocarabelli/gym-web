@@ -1,5 +1,6 @@
 import React, { useState } from 'react'
 import { LIMITS } from '../../models/types'
+import { hapticImpact, hapticSelection } from '../../services/haptics'
 import { setWeeklyGoal } from '../../services/weeklyGoals'
 import { useApp } from '../../store/AppContext'
 import { IconMinus, IconPlus } from '../../components/Icons'
@@ -11,6 +12,7 @@ export const OnboardingView: React.FC = () => {
   const [days, setDays] = useState(3)
 
   const handleStart = () => {
+    hapticImpact()
     commit((prev) => ({
       ...prev,
       updatedAt: Date.now(),
@@ -33,7 +35,10 @@ export const OnboardingView: React.FC = () => {
             className="onboarding__circle-btn"
             disabled={days <= LIMITS.goalDaysMin}
             aria-label="Restar un día"
-            onClick={() => setDays((d) => Math.max(LIMITS.goalDaysMin, d - 1))}
+            onClick={() => {
+              hapticSelection()
+              setDays((d) => Math.max(LIMITS.goalDaysMin, d - 1))
+            }}
           >
             <IconMinus size={26} />
           </button>
@@ -48,7 +53,10 @@ export const OnboardingView: React.FC = () => {
             className="onboarding__circle-btn"
             disabled={days >= LIMITS.goalDaysMax}
             aria-label="Sumar un día"
-            onClick={() => setDays((d) => Math.min(LIMITS.goalDaysMax, d + 1))}
+            onClick={() => {
+              hapticSelection()
+              setDays((d) => Math.min(LIMITS.goalDaysMax, d + 1))
+            }}
           >
             <IconPlus size={26} />
           </button>

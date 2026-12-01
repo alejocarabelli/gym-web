@@ -167,7 +167,7 @@ export const SessionEditorView: React.FC<SessionEditorViewProps> = ({
 
                   {isExpanded && (
                     <div
-                      className="stack-sm"
+                      className="stack-sm anim-expand-in"
                       style={{
                         marginTop: 10,
                         paddingTop: 10,

@@ -14,6 +14,7 @@ import {
   startEmptyWorkout,
   startSessionWorkout,
 } from '../../services/workoutService'
+import { hapticImpact, hapticSelection } from '../../services/haptics'
 import { useApp } from '../../store/AppContext'
 import { ActivityGrid } from '../../components/ActivityGrid'
 import {
@@ -106,6 +107,7 @@ export const TodayView: React.FC = () => {
 
   const handleStartSession = () => {
     if (!selectedSession) return
+    hapticImpact()
     let startedId: string | null = null
     commit((prev) => {
       const res = startSessionWorkout(prev, selectedSession)
@@ -116,6 +118,7 @@ export const TodayView: React.FC = () => {
   }
 
   const handleStartEmpty = () => {
+    hapticImpact()
     let startedId: string | null = null
     commit((prev) => {
       const res = startEmptyWorkout(prev)
@@ -203,7 +206,11 @@ export const TodayView: React.FC = () => {
             })()
           ) : activeRoutine && selectedSession ? (
             <>
-              <section className="card" aria-label={`Sesión ${selectedSession.name}`}>
+              <section
+                key={selectedSession.id}
+                className="card anim-card-swap"
+                aria-label={`Sesión ${selectedSession.name}`}
+              >
                 <div className="session-card__header">
                   <h2 className="session-card__title">
                     {selectedSession.name || 'Sin nombre'}
@@ -250,7 +257,10 @@ export const TodayView: React.FC = () => {
                         key={session.id}
                         type="button"
                         className="chip"
-                        onClick={() => setSelectedSessionId(session.id)}
+                        onClick={() => {
+                          hapticSelection()
+                          setSelectedSessionId(session.id)
+                        }}
                       >
                         {session.name || 'Sin nombre'}
                       </button>

@@ -13,6 +13,7 @@ import {
 } from '../../services/format'
 import { previousSetsForExercise } from '../../services/preload'
 import { orderedSets } from '../../services/workoutService'
+import { hapticSelection } from '../../services/haptics'
 import { useApp } from '../../store/AppContext'
 import {
   IconCheckCircleFill,
@@ -94,14 +95,17 @@ export const CurrentExerciseView: React.FC<CurrentExerciseViewProps> = ({
   }
 
   return (
-    <div className="stack-md">
+    <div className="stack-md anim-card-swap">
       {/* Header */}
       <div className="exercise-header">
         <button
           type="button"
           className="exercise-header__name"
           aria-label={`${exercise?.name ?? 'Ejercicio'}, abrir ficha de técnica`}
-          onClick={onTechnique}
+          onClick={() => {
+            hapticSelection()
+            onTechnique()
+          }}
         >
           {exercise?.name ?? 'Ejercicio'}
         </button>
@@ -112,7 +116,14 @@ export const CurrentExerciseView: React.FC<CurrentExerciseViewProps> = ({
             {formatClock(performed.restSeconds)}
           </span>
           <span aria-hidden="true">·</span>
-          <button type="button" className="exercise-header__tech-btn" onClick={onTechnique}>
+          <button
+            type="button"
+            className="exercise-header__tech-btn"
+            onClick={() => {
+              hapticSelection()
+              onTechnique()
+            }}
+          >
             Técnica
           </button>
         </div>
@@ -139,7 +150,10 @@ export const CurrentExerciseView: React.FC<CurrentExerciseViewProps> = ({
               <button
                 type="button"
                 className="set-row__select"
-                onClick={() => setFocusedSetId(set.id)}
+                onClick={() => {
+                  hapticSelection()
+                  setFocusedSetId(set.id)
+                }}
                 aria-label={`Serie ${idx + 1}, ${formatSetSummary(
                   { weightKg: set.weightKg, reps: set.reps },
                   usesWeight,

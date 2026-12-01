@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useRef } from 'react'
+import { hapticSelection } from '../services/haptics'
 import { IconMinus, IconPlus } from './Icons'
 
 /**
@@ -80,12 +81,18 @@ export const ValueStepper: React.FC<ValueStepperProps> = ({
 
   const dec = useCallback(() => {
     const next = Math.max(min, Math.round((value - step) * 1000) / 1000)
-    if (next !== value) onChange(next)
+    if (next !== value) {
+      hapticSelection()
+      onChange(next)
+    }
   }, [min, onChange, step, value])
 
   const inc = useCallback(() => {
     const next = Math.min(max, Math.round((value + step) * 1000) / 1000)
-    if (next !== value) onChange(next)
+    if (next !== value) {
+      hapticSelection()
+      onChange(next)
+    }
   }, [max, onChange, step, value])
 
   const decPress = useRepeatPress(dec, !canDec)

@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react'
 import type { Exercise, PerformedExercise } from '../../models/types'
-import { playRestFinishedFeedback, unlockAudio, vibrate } from '../../services/audioFeedback'
+import { playRestFinishedFeedback, unlockAudio } from '../../services/audioFeedback'
+import { hapticImpact, hapticSelection, hapticSuccess } from '../../services/haptics'
 import { formatElapsed } from '../../services/format'
 import {
   addExerciseToWorkout,
@@ -101,7 +102,7 @@ export const WorkoutView: React.FC<WorkoutViewProps> = ({ workoutId }) => {
 
   const handleToggleSet = (performedId: string, setId: string) => {
     unlockAudio()
-    vibrate(18)
+    hapticImpact()
     // Stay on current exercise when finishing its last set so "Siguiente: …" appears (D-129).
     if (manualFocusId === null && currentExercise) {
       setManualFocusId(currentExercise.id)
@@ -126,7 +127,7 @@ export const WorkoutView: React.FC<WorkoutViewProps> = ({ workoutId }) => {
       return res.data
     })
     if (result) {
-      vibrate([30, 50, 30])
+      hapticSuccess()
       setFinishedSummary({ name: workoutName, summary: result })
     } else {
       setPresentedWorkoutId(null)
@@ -194,6 +195,7 @@ export const WorkoutView: React.FC<WorkoutViewProps> = ({ workoutId }) => {
 
         {currentExercise ? (
           <CurrentExerciseView
+            key={currentExercise.id}
             workoutId={workout.id}
             performed={currentExercise}
             nextExercise={nextEx}
@@ -211,10 +213,14 @@ export const WorkoutView: React.FC<WorkoutViewProps> = ({ workoutId }) => {
               )
             }
             onToggleSet={(setId) => handleToggleSet(currentExercise.id, setId)}
-            onAddSet={() =>
+            onAddSet={() => {
+              hapticSelection()
               commit((prev) => addSetToPerformed(prev, workout.id, currentExercise.id))
-            }
-            onNextExercise={(next) => setManualFocusId(next.id)}
+            }}
+            onNextExercise={(next) => {
+              hapticSelection()
+              setManualFocusId(next.id)
+            }}
             onFinish={handleRequestFinish}
           />
         ) : (
@@ -237,10 +243,14 @@ export const WorkoutView: React.FC<WorkoutViewProps> = ({ workoutId }) => {
       {workout.restEndsAt !== null && (
         <RestTimerBar
           endsAt={workout.restEndsAt}
-          onAdjust={(delta) =>
+          onAdjust={(delta) => {
+            hapticSelection()
             commit((prev) => adjustWorkoutRest(prev, workout.id, delta))
-          }
-          onSkip={() => commit((prev) => skipWorkoutRest(prev, workout.id))}
+          }}
+          onSkip={() => {
+            hapticImpact()
+            commit((prev) => skipWorkoutRest(prev, workout.id))
+          }}
           onFinish={() => {
             playRestFinishedFeedback()
             commit((prev) => skipWorkoutRest(prev, workout.id))

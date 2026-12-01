@@ -5,6 +5,7 @@ import { RoutinesView } from './features/routines/RoutinesView'
 import { OnboardingView } from './features/today/OnboardingView'
 import { TodayView } from './features/today/TodayView'
 import { WorkoutView } from './features/workout/WorkoutView'
+import { hapticSelection } from './services/haptics'
 import { AppProvider, type AppTab, useApp } from './store/AppContext'
 
 const RootShell: React.FC = () => {
@@ -43,7 +44,10 @@ const RootShell: React.FC = () => {
                 role="tab"
                 aria-selected={active}
                 className={`tab-item ${active ? 'tab-item--active' : ''}`}
-                onClick={() => setSelectedTab(tab.id)}
+                onClick={() => {
+                  if (!active) hapticSelection()
+                  setSelectedTab(tab.id)
+                }}
               >
                 {tab.icon}
                 <span>{tab.label}</span>

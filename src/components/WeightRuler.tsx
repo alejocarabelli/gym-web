@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { hapticSelection } from '../services/haptics'
 import { formatWeight, formatWeightSpoken } from '../services/format'
 import { cleanWeight, roundWeight, rulerExtent } from '../services/weightRange'
 import { IconMinus, IconPlus } from './Icons'
@@ -17,7 +18,7 @@ const TICK_WIDTH = 16
 
 /**
  * D-129 / RF-14 · Horizontal inertia weight ruler with centered value, − / + buttons,
- * auto-expanding upper extent, and tap-to-type exact weight input.
+ * wheel-perspective tick scaling, auto-expanding upper extent, and tap-to-type input.
  */
 export const WeightRuler: React.FC<WeightRulerProps> = ({
   weight,
@@ -45,6 +46,7 @@ export const WeightRuler: React.FC<WeightRulerProps> = ({
   const tickCount = Math.round(upper / safeStep)
   const labelEvery = Math.max(1, Math.round((safeStep >= 5 ? 10 : 5) / safeStep))
   const indexOf = useCallback((w: number) => Math.max(0, Math.round(w / safeStep)), [safeStep])
+  const activeTickIndex = indexOf(weight)
 
   // Measure viewport width so padding centers tick 0 and tick N accurately under the needle.
   useEffect(() => {
@@ -85,7 +87,6 @@ export const WeightRuler: React.FC<WeightRulerProps> = ({
     const resized = prevViewportRef.current !== viewportWidth
     prevViewportRef.current = viewportWidth
 
-    // If this weight change came from user scrolling, NEVER fight their native momentum scroll.
     if (!resized && lastEmittedWeightRef.current === weight) {
       lastEmittedWeightRef.current = null
       return
@@ -120,11 +121,13 @@ export const WeightRuler: React.FC<WeightRulerProps> = ({
   }, [indexOf, onChange, safeStep, tickCount, upper])
 
   const stepDown = useCallback(() => {
+    hapticSelection()
     lastEmittedWeightRef.current = null
     onChange(roundWeight(lastWeightRef.current - safeStep, safeStep))
   }, [onChange, safeStep])
 
   const stepUp = useCallback(() => {
+    hapticSelection()
     lastEmittedWeightRef.current = null
     onChange(roundWeight(lastWeightRef.current + safeStep, safeStep))
   }, [onChange, safeStep])
@@ -143,9 +146,12 @@ export const WeightRuler: React.FC<WeightRulerProps> = ({
     const normalized = raw.replace(',', '.').trim()
     const parsed = Number.parseFloat(normalized)
     if (!Number.isFinite(parsed) || parsed < 0) return
+    hapticSelection()
     lastEmittedWeightRef.current = null
     onChange(roundWeight(parsed, safeStep))
   }
+
+  const halfVisibleTicks = Math.max(6, viewportWidth / (2 * TICK_WIDTH))
 
   return (
     <div
@@ -171,7 +177,10 @@ export const WeightRuler: React.FC<WeightRulerProps> = ({
           type="button"
           className="weight-ruler__value-btn"
           aria-label={`Escribir ${label.toLowerCase()} exacto`}
-          onClick={() => setTypingOpen(true)}
+          onClick={() => {
+            hapticSelection()
+            setTypingOpen(true)
+          }}
         >
           <span className="weight-ruler__number rounded-num">{formatWeight(weight)}</span>
           <span className="weight-ruler__unit">{isPerHand ? 'kg c/u' : 'kg'}</span>
@@ -196,10 +205,18 @@ export const WeightRuler: React.FC<WeightRulerProps> = ({
           >
             {ticks.map((i) => {
               const isMajor = i % labelEvery === 0
+              const distNorm = Math.min(1, Math.abs(i - activeTickIndex) / halfVisibleTicks)
+              const barScaleY = 1 - distNorm * 0.38
+              const tickOpacity = 1 - distNorm * 0.55
               return (
-                <div key={i} className="weight-ruler__tick">
+                <div
+                  key={i}
+                  className="weight-ruler__tick"
+                  style={{ opacity: tickOpacity }}
+                >
                   <div
                     className={`weight-ruler__bar ${isMajor ? 'weight-ruler__bar--major' : ''}`}
+                    style={{ transform: `scaleY(${barScaleY.toFixed(3)})` }}
                   />
                   {isMajor && (
                     <span className="weight-ruler__tick-label tabular">

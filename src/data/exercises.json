@@ -1,1179 +1,1173 @@
 {
-  "exercises" : [
+  "exercises": [
     {
-      "catalogKey" : "bench-press",
-      "loadType" : "barbell",
-      "name" : "Press de banca",
-      "primaryMuscle" : "chest",
-      "secondaryMuscles" : [
+      "catalogKey": "bench-press",
+      "loadType": "barbell",
+      "name": "Press de banca",
+      "primaryMuscle": "chest",
+      "secondaryMuscles": [
         "triceps",
         "frontDelts"
       ],
-      "techniqueCues" : [
+      "techniqueCues": [
         "Escápulas juntas",
         "Barra al esternón",
         "Pies firmes en el piso"
       ],
-      "weightStep" : 2.5
+      "weightStep": 2.5
     },
     {
-      "catalogKey" : "incline-bench-press",
-      "loadType" : "barbell",
-      "name" : "Press inclinado con barra",
-      "primaryMuscle" : "chest",
-      "secondaryMuscles" : [
+      "catalogKey": "incline-bench-press",
+      "loadType": "barbell",
+      "name": "Press inclinado con barra",
+      "primaryMuscle": "chest",
+      "secondaryMuscles": [
         "frontDelts",
         "triceps"
       ],
-      "techniqueCues" : [
+      "techniqueCues": [
         "Banco a 30°",
         "Barra a la clavícula"
       ],
-      "weightStep" : 2.5
+      "weightStep": 2.5
     },
     {
-      "catalogKey" : "dumbbell-bench-press",
-      "loadType" : "dumbbell",
-      "name" : "Press de banca con mancuernas",
-      "primaryMuscle" : "chest",
-      "secondaryMuscles" : [
+      "catalogKey": "dumbbell-bench-press",
+      "loadType": "dumbbell",
+      "name": "Press de banca con mancuernas",
+      "primaryMuscle": "chest",
+      "secondaryMuscles": [
         "triceps",
         "frontDelts"
       ],
-      "techniqueCues" : [
+      "techniqueCues": [
         "Codos a 45°",
         "Bajá controlado"
       ],
-      "weightStep" : 2
+      "weightStep": 2
     },
     {
-      "catalogKey" : "incline-dumbbell-press",
-      "loadType" : "dumbbell",
-      "name" : "Press inclinado con mancuernas",
-      "primaryMuscle" : "chest",
-      "secondaryMuscles" : [
+      "catalogKey": "incline-dumbbell-press",
+      "loadType": "dumbbell",
+      "name": "Press inclinado con mancuernas",
+      "primaryMuscle": "chest",
+      "secondaryMuscles": [
         "frontDelts",
         "triceps"
       ],
-      "techniqueCues" : [
+      "techniqueCues": [
         "Banco a 30°",
         "Codos a 45°"
       ],
-      "weightStep" : 2
+      "weightStep": 2
     },
     {
-      "catalogKey" : "chest-press-machine",
-      "loadType" : "machine",
-      "name" : "Press de pecho en máquina",
-      "primaryMuscle" : "chest",
-      "secondaryMuscles" : [
+      "catalogKey": "chest-press-machine",
+      "loadType": "machine",
+      "name": "Press de pecho en máquina",
+      "primaryMuscle": "chest",
+      "secondaryMuscles": [
         "triceps",
         "frontDelts"
       ],
-      "techniqueCues" : [
+      "techniqueCues": [
         "Manijas a la altura del pecho"
       ],
-      "weightStep" : 5
+      "weightStep": 5
     },
     {
-      "catalogKey" : "pec-deck",
-      "imageName" : "pec-deck",
-      "loadType" : "machine",
-      "name" : "Aperturas en máquina",
-      "primaryMuscle" : "chest",
-      "secondaryMuscles" : [
+      "catalogKey": "pec-deck",
+      "imageName": "pec-deck",
+      "loadType": "machine",
+      "name": "Aperturas en máquina",
+      "primaryMuscle": "chest",
+      "secondaryMuscles": [
         "frontDelts"
       ],
-      "techniqueCues" : [
+      "techniqueCues": [
         "Codos levemente flexionados",
         "Apretá al cerrar"
       ],
-      "weightStep" : 5
+      "weightStep": 5
     },
     {
-      "catalogKey" : "cable-fly",
-      "imageName" : "cable-fly",
-      "loadType" : "cable",
-      "name" : "Cruce de poleas",
-      "primaryMuscle" : "chest",
-      "secondaryMuscles" : [
+      "catalogKey": "cable-fly",
+      "imageName": "cable-fly",
+      "loadType": "cable",
+      "name": "Cruce de poleas",
+      "primaryMuscle": "chest",
+      "secondaryMuscles": [
         "frontDelts"
       ],
-      "techniqueCues" : [
+      "techniqueCues": [
         "Pecho arriba",
         "Abrazá un árbol"
       ],
-      "weightStep" : 2.5
+      "weightStep": 2.5
     },
     {
-      "catalogKey" : "dumbbell-fly",
-      "loadType" : "dumbbell",
-      "name" : "Aperturas con mancuernas",
-      "primaryMuscle" : "chest",
-      "secondaryMuscles" : [
+      "catalogKey": "dumbbell-fly",
+      "loadType": "dumbbell",
+      "name": "Aperturas con mancuernas",
+      "primaryMuscle": "chest",
+      "secondaryMuscles": [
         "frontDelts"
       ],
-      "techniqueCues" : [
+      "techniqueCues": [
         "Codos fijos",
         "No bajes de más"
       ],
-      "weightStep" : 2
+      "weightStep": 2
     },
     {
-      "catalogKey" : "push-up",
-      "imageName" : "push-up",
-      "loadType" : "bodyweight",
-      "name" : "Flexiones de brazos",
-      "primaryMuscle" : "chest",
-      "secondaryMuscles" : [
+      "catalogKey": "push-up",
+      "imageName": "push-up",
+      "loadType": "bodyweight",
+      "name": "Flexiones de brazos",
+      "primaryMuscle": "chest",
+      "secondaryMuscles": [
         "triceps",
         "frontDelts"
       ],
-      "techniqueCues" : [
+      "techniqueCues": [
         "Cuerpo en línea recta",
         "Pecho casi al piso"
       ],
-      "weightStep" : 2.5
+      "weightStep": 2.5
     },
     {
-      "catalogKey" : "dips",
-      "imageName" : "dips",
-      "loadType" : "weightedBodyweight",
-      "name" : "Fondos en paralelas",
-      "primaryMuscle" : "chest",
-      "secondaryMuscles" : [
+      "catalogKey": "dips",
+      "imageName": "dips",
+      "loadType": "weightedBodyweight",
+      "name": "Fondos en paralelas",
+      "primaryMuscle": "chest",
+      "secondaryMuscles": [
         "triceps",
         "frontDelts"
       ],
-      "techniqueCues" : [
+      "techniqueCues": [
         "Torso levemente adelante",
         "Hombros abajo"
       ],
-      "weightStep" : 2.5
+      "weightStep": 2.5
     },
     {
-      "catalogKey" : "pull-up",
-      "imageName" : "pull-up",
-      "loadType" : "weightedBodyweight",
-      "name" : "Dominadas",
-      "primaryMuscle" : "lats",
-      "secondaryMuscles" : [
+      "catalogKey": "pull-up",
+      "imageName": "pull-up",
+      "loadType": "weightedBodyweight",
+      "name": "Dominadas",
+      "primaryMuscle": "lats",
+      "secondaryMuscles": [
         "biceps",
         "upperBack"
       ],
-      "techniqueCues" : [
+      "techniqueCues": [
         "Pecho hacia la barra",
         "Bajá hasta extender"
       ],
-      "weightStep" : 2.5
+      "weightStep": 2.5
     },
     {
-      "catalogKey" : "chin-up",
-      "imageName" : "chin-up",
-      "loadType" : "weightedBodyweight",
-      "name" : "Dominadas supinas",
-      "primaryMuscle" : "lats",
-      "secondaryMuscles" : [
+      "catalogKey": "chin-up",
+      "imageName": "chin-up",
+      "loadType": "weightedBodyweight",
+      "name": "Dominadas supinas",
+      "primaryMuscle": "lats",
+      "secondaryMuscles": [
         "biceps",
         "upperBack"
       ],
-      "techniqueCues" : [
+      "techniqueCues": [
         "Palmas hacia vos",
         "Mentón sobre la barra"
       ],
-      "weightStep" : 2.5
+      "weightStep": 2.5
     },
     {
-      "catalogKey" : "lat-pulldown",
-      "imageName" : "lat-pulldown",
-      "loadType" : "cable",
-      "name" : "Jalón al pecho",
-      "primaryMuscle" : "lats",
-      "secondaryMuscles" : [
+      "catalogKey": "lat-pulldown",
+      "imageName": "lat-pulldown",
+      "loadType": "cable",
+      "name": "Jalón al pecho",
+      "primaryMuscle": "lats",
+      "secondaryMuscles": [
         "biceps",
         "upperBack"
       ],
-      "techniqueCues" : [
+      "techniqueCues": [
         "Barra a la clavícula",
         "Codos hacia abajo",
         "Sin balancearte"
       ],
-      "weightStep" : 5
+      "weightStep": 5
     },
     {
-      "catalogKey" : "close-grip-lat-pulldown",
-      "imageName" : "close-grip-lat-pulldown",
-      "loadType" : "cable",
-      "name" : "Jalón con agarre cerrado",
-      "primaryMuscle" : "lats",
-      "secondaryMuscles" : [
+      "catalogKey": "close-grip-lat-pulldown",
+      "imageName": "close-grip-lat-pulldown",
+      "loadType": "cable",
+      "name": "Jalón con agarre cerrado",
+      "primaryMuscle": "lats",
+      "secondaryMuscles": [
         "biceps"
       ],
-      "techniqueCues" : [
+      "techniqueCues": [
         "Codos pegados",
         "Pecho arriba"
       ],
-      "weightStep" : 5
+      "weightStep": 5
     },
     {
-      "catalogKey" : "barbell-row",
-      "imageName" : "barbell-row",
-      "loadType" : "barbell",
-      "name" : "Remo con barra",
-      "primaryMuscle" : "upperBack",
-      "secondaryMuscles" : [
+      "catalogKey": "barbell-row",
+      "imageName": "barbell-row",
+      "loadType": "barbell",
+      "name": "Remo con barra",
+      "primaryMuscle": "upperBack",
+      "secondaryMuscles": [
         "lats",
         "biceps",
         "rearDelts"
       ],
-      "techniqueCues" : [
+      "techniqueCues": [
         "Espalda neutra",
         "Barra al ombligo",
         "Torso a 45°"
       ],
-      "weightStep" : 2.5
+      "weightStep": 2.5
     },
     {
-      "catalogKey" : "dumbbell-row",
-      "imageName" : "dumbbell-row",
-      "loadType" : "dumbbell",
-      "name" : "Remo con mancuerna",
-      "primaryMuscle" : "lats",
-      "secondaryMuscles" : [
+      "catalogKey": "dumbbell-row",
+      "imageName": "dumbbell-row",
+      "loadType": "dumbbell",
+      "name": "Remo con mancuerna",
+      "primaryMuscle": "lats",
+      "secondaryMuscles": [
         "upperBack",
         "biceps"
       ],
-      "techniqueCues" : [
+      "techniqueCues": [
         "Codo hacia la cadera",
         "Espalda plana"
       ],
-      "weightStep" : 2
+      "weightStep": 2
     },
     {
-      "catalogKey" : "seated-cable-row",
-      "imageName" : "seated-cable-row",
-      "loadType" : "cable",
-      "name" : "Remo sentado en polea",
-      "primaryMuscle" : "upperBack",
-      "secondaryMuscles" : [
+      "catalogKey": "seated-cable-row",
+      "imageName": "seated-cable-row",
+      "loadType": "cable",
+      "name": "Remo sentado en polea",
+      "primaryMuscle": "upperBack",
+      "secondaryMuscles": [
         "lats",
         "biceps"
       ],
-      "techniqueCues" : [
+      "techniqueCues": [
         "Pecho arriba",
         "Juntá los omóplatos",
         "No tires con la espalda"
       ],
-      "weightStep" : 5
+      "weightStep": 5
     },
     {
-      "catalogKey" : "machine-row",
-      "loadType" : "machine",
-      "name" : "Remo en máquina",
-      "primaryMuscle" : "upperBack",
-      "secondaryMuscles" : [
+      "catalogKey": "machine-row",
+      "loadType": "machine",
+      "name": "Remo en máquina",
+      "primaryMuscle": "upperBack",
+      "secondaryMuscles": [
         "lats",
         "biceps"
       ],
-      "techniqueCues" : [
+      "techniqueCues": [
         "Pecho contra el apoyo"
       ],
-      "weightStep" : 5
+      "weightStep": 5
     },
     {
-      "catalogKey" : "t-bar-row",
-      "imageName" : "t-bar-row",
-      "loadType" : "barbell",
-      "name" : "Remo en T",
-      "primaryMuscle" : "upperBack",
-      "secondaryMuscles" : [
+      "catalogKey": "t-bar-row",
+      "imageName": "t-bar-row",
+      "loadType": "barbell",
+      "name": "Remo en T",
+      "primaryMuscle": "upperBack",
+      "secondaryMuscles": [
         "lats",
         "biceps"
       ],
-      "techniqueCues" : [
+      "techniqueCues": [
         "Espalda neutra",
         "Codos atrás"
       ],
-      "weightStep" : 2.5
+      "weightStep": 2.5
     },
     {
-      "catalogKey" : "straight-arm-pulldown",
-      "imageName" : "straight-arm-pulldown",
-      "loadType" : "cable",
-      "name" : "Pullover en polea",
-      "primaryMuscle" : "lats",
-      "secondaryMuscles" : [
+      "catalogKey": "straight-arm-pulldown",
+      "imageName": "straight-arm-pulldown",
+      "loadType": "cable",
+      "name": "Pullover en polea",
+      "primaryMuscle": "lats",
+      "secondaryMuscles": [
         "triceps"
       ],
-      "techniqueCues" : [
+      "techniqueCues": [
         "Brazos casi rectos",
         "Barra hasta los muslos"
       ],
-      "weightStep" : 2.5
+      "weightStep": 2.5
     },
     {
-      "catalogKey" : "face-pull",
-      "imageName" : "face-pull",
-      "loadType" : "cable",
-      "name" : "Face pull",
-      "primaryMuscle" : "rearDelts",
-      "secondaryMuscles" : [
+      "catalogKey": "face-pull",
+      "imageName": "face-pull",
+      "loadType": "cable",
+      "name": "Face pull",
+      "primaryMuscle": "rearDelts",
+      "secondaryMuscles": [
         "upperBack"
       ],
-      "techniqueCues" : [
+      "techniqueCues": [
         "Cuerda a la frente",
         "Codos altos"
       ],
-      "weightStep" : 2.5
+      "weightStep": 2.5
     },
     {
-      "catalogKey" : "inverted-row",
-      "imageName" : "inverted-row",
-      "loadType" : "bodyweight",
-      "name" : "Remo invertido",
-      "primaryMuscle" : "upperBack",
-      "secondaryMuscles" : [
+      "catalogKey": "inverted-row",
+      "imageName": "inverted-row",
+      "loadType": "bodyweight",
+      "name": "Remo invertido",
+      "primaryMuscle": "upperBack",
+      "secondaryMuscles": [
         "lats",
         "biceps"
       ],
-      "techniqueCues" : [
+      "techniqueCues": [
         "Cuerpo recto",
         "Pecho a la barra"
       ],
-      "weightStep" : 2.5
+      "weightStep": 2.5
     },
     {
-      "catalogKey" : "deadlift",
-      "imageName" : "deadlift",
-      "loadType" : "barbell",
-      "name" : "Peso muerto",
-      "primaryMuscle" : "lowerBack",
-      "secondaryMuscles" : [
+      "catalogKey": "deadlift",
+      "imageName": "deadlift",
+      "loadType": "barbell",
+      "name": "Peso muerto",
+      "primaryMuscle": "lowerBack",
+      "secondaryMuscles": [
         "glutes",
         "hamstrings",
         "upperBack"
       ],
-      "techniqueCues" : [
+      "techniqueCues": [
         "Barra pegada a las piernas",
         "Espalda neutra",
         "Empujá el piso"
       ],
-      "weightStep" : 2.5
+      "weightStep": 2.5
     },
     {
-      "catalogKey" : "back-extension",
-      "imageName" : "back-extension",
-      "loadType" : "weightedBodyweight",
-      "name" : "Hiperextensiones",
-      "primaryMuscle" : "lowerBack",
-      "secondaryMuscles" : [
+      "catalogKey": "back-extension",
+      "imageName": "back-extension",
+      "loadType": "weightedBodyweight",
+      "name": "Hiperextensiones",
+      "primaryMuscle": "lowerBack",
+      "secondaryMuscles": [
         "glutes",
         "hamstrings"
       ],
-      "techniqueCues" : [
+      "techniqueCues": [
         "Subí hasta la línea recta",
         "Sin hiperextender"
       ],
-      "weightStep" : 2.5
+      "weightStep": 2.5
     },
     {
-      "catalogKey" : "good-morning",
-      "imageName" : "good-morning",
-      "loadType" : "barbell",
-      "name" : "Buenos días",
-      "primaryMuscle" : "lowerBack",
-      "secondaryMuscles" : [
+      "catalogKey": "good-morning",
+      "imageName": "good-morning",
+      "loadType": "barbell",
+      "name": "Buenos días",
+      "primaryMuscle": "lowerBack",
+      "secondaryMuscles": [
         "hamstrings",
         "glutes"
       ],
-      "techniqueCues" : [
+      "techniqueCues": [
         "Rodillas levemente flexionadas",
         "Cadera atrás"
       ],
-      "weightStep" : 2.5
+      "weightStep": 2.5
     },
     {
-      "catalogKey" : "overhead-press",
-      "imageName" : "overhead-press",
-      "loadType" : "barbell",
-      "name" : "Press militar",
-      "primaryMuscle" : "frontDelts",
-      "secondaryMuscles" : [
+      "catalogKey": "overhead-press",
+      "imageName": "overhead-press",
+      "loadType": "barbell",
+      "name": "Press militar",
+      "primaryMuscle": "frontDelts",
+      "secondaryMuscles": [
         "triceps",
         "sideDelts"
       ],
-      "techniqueCues" : [
+      "techniqueCues": [
         "Glúteos apretados",
         "Barra en línea recta",
         "Cabeza atrás al pasar"
       ],
-      "weightStep" : 2.5
+      "weightStep": 2.5
     },
     {
-      "catalogKey" : "dumbbell-shoulder-press",
-      "imageName" : "dumbbell-shoulder-press",
-      "loadType" : "dumbbell",
-      "name" : "Press de hombros con mancuernas",
-      "primaryMuscle" : "frontDelts",
-      "secondaryMuscles" : [
+      "catalogKey": "dumbbell-shoulder-press",
+      "imageName": "dumbbell-shoulder-press",
+      "loadType": "dumbbell",
+      "name": "Press de hombros con mancuernas",
+      "primaryMuscle": "frontDelts",
+      "secondaryMuscles": [
         "triceps",
         "sideDelts"
       ],
-      "techniqueCues" : [
+      "techniqueCues": [
         "Muñecas sobre los codos"
       ],
-      "weightStep" : 2
+      "weightStep": 2
     },
     {
-      "catalogKey" : "shoulder-press-machine",
-      "imageName" : "shoulder-press-machine",
-      "loadType" : "machine",
-      "name" : "Press de hombros en máquina",
-      "primaryMuscle" : "frontDelts",
-      "secondaryMuscles" : [
+      "catalogKey": "shoulder-press-machine",
+      "imageName": "shoulder-press-machine",
+      "loadType": "machine",
+      "name": "Press de hombros en máquina",
+      "primaryMuscle": "frontDelts",
+      "secondaryMuscles": [
         "triceps",
         "sideDelts"
       ],
-      "techniqueCues" : [
+      "techniqueCues": [
         "Espalda contra el respaldo"
       ],
-      "weightStep" : 5
+      "weightStep": 5
     },
     {
-      "catalogKey" : "arnold-press",
-      "imageName" : "arnold-press",
-      "loadType" : "dumbbell",
-      "name" : "Press Arnold",
-      "primaryMuscle" : "frontDelts",
-      "secondaryMuscles" : [
+      "catalogKey": "arnold-press",
+      "imageName": "arnold-press",
+      "loadType": "dumbbell",
+      "name": "Press Arnold",
+      "primaryMuscle": "frontDelts",
+      "secondaryMuscles": [
         "sideDelts",
         "triceps"
       ],
-      "techniqueCues" : [
+      "techniqueCues": [
         "Rotá mientras subís"
       ],
-      "weightStep" : 2
+      "weightStep": 2
     },
     {
-      "catalogKey" : "front-raise",
-      "imageName" : "front-raise",
-      "loadType" : "dumbbell",
-      "name" : "Elevaciones frontales",
-      "primaryMuscle" : "frontDelts",
-      "secondaryMuscles" : [
+      "catalogKey": "front-raise",
+      "imageName": "front-raise",
+      "loadType": "dumbbell",
+      "name": "Elevaciones frontales",
+      "primaryMuscle": "frontDelts",
+      "secondaryMuscles": [
         "sideDelts"
       ],
-      "techniqueCues" : [
+      "techniqueCues": [
         "Hasta la altura de los ojos"
       ],
-      "weightStep" : 1
+      "weightStep": 1
     },
     {
-      "catalogKey" : "lateral-raise",
-      "imageName" : "lateral-raise",
-      "loadType" : "dumbbell",
-      "name" : "Elevaciones laterales",
-      "primaryMuscle" : "sideDelts",
-      "secondaryMuscles" : [
-
-      ],
-      "techniqueCues" : [
+      "catalogKey": "lateral-raise",
+      "imageName": "lateral-raise",
+      "loadType": "dumbbell",
+      "name": "Elevaciones laterales",
+      "primaryMuscle": "sideDelts",
+      "secondaryMuscles": [],
+      "techniqueCues": [
         "Codos apenas flexionados",
         "Subí hasta los hombros",
         "Sin impulso"
       ],
-      "weightStep" : 1
+      "weightStep": 1
     },
     {
-      "catalogKey" : "cable-lateral-raise",
-      "imageName" : "cable-lateral-raise",
-      "loadType" : "cable",
-      "name" : "Elevaciones laterales en polea",
-      "primaryMuscle" : "sideDelts",
-      "secondaryMuscles" : [
-
-      ],
-      "techniqueCues" : [
+      "catalogKey": "cable-lateral-raise",
+      "imageName": "cable-lateral-raise",
+      "loadType": "cable",
+      "name": "Elevaciones laterales en polea",
+      "primaryMuscle": "sideDelts",
+      "secondaryMuscles": [],
+      "techniqueCues": [
         "Polea baja, del otro lado"
       ],
-      "weightStep" : 1.25
+      "weightStep": 1.25
     },
     {
-      "catalogKey" : "lateral-raise-machine",
-      "imageName" : "lateral-raise-machine",
-      "loadType" : "machine",
-      "name" : "Elevaciones laterales en máquina",
-      "primaryMuscle" : "sideDelts",
-      "secondaryMuscles" : [
-
-      ],
-      "techniqueCues" : [
+      "catalogKey": "lateral-raise-machine",
+      "imageName": "lateral-raise-machine",
+      "loadType": "machine",
+      "name": "Elevaciones laterales en máquina",
+      "primaryMuscle": "sideDelts",
+      "secondaryMuscles": [],
+      "techniqueCues": [
         "Hombros abajo"
       ],
-      "weightStep" : 2.5
+      "weightStep": 2.5
     },
     {
-      "catalogKey" : "upright-row",
-      "imageName" : "upright-row",
-      "loadType" : "barbell",
-      "name" : "Remo al mentón",
-      "primaryMuscle" : "sideDelts",
-      "secondaryMuscles" : [
+      "catalogKey": "upright-row",
+      "imageName": "upright-row",
+      "loadType": "barbell",
+      "name": "Remo al mentón",
+      "primaryMuscle": "sideDelts",
+      "secondaryMuscles": [
         "upperBack"
       ],
-      "techniqueCues" : [
+      "techniqueCues": [
         "Codos por encima de las manos"
       ],
-      "weightStep" : 2.5
+      "weightStep": 2.5
     },
     {
-      "catalogKey" : "reverse-pec-deck",
-      "imageName" : "reverse-pec-deck",
-      "loadType" : "machine",
-      "name" : "Pájaros en máquina",
-      "primaryMuscle" : "rearDelts",
-      "secondaryMuscles" : [
+      "catalogKey": "reverse-pec-deck",
+      "imageName": "reverse-pec-deck",
+      "loadType": "machine",
+      "name": "Pájaros en máquina",
+      "primaryMuscle": "rearDelts",
+      "secondaryMuscles": [
         "upperBack"
       ],
-      "techniqueCues" : [
+      "techniqueCues": [
         "Brazos casi rectos",
         "Abrí hacia atrás"
       ],
-      "weightStep" : 5
+      "weightStep": 5
     },
     {
-      "catalogKey" : "rear-delt-fly",
-      "imageName" : "rear-delt-fly",
-      "loadType" : "dumbbell",
-      "name" : "Pájaros con mancuernas",
-      "primaryMuscle" : "rearDelts",
-      "secondaryMuscles" : [
+      "catalogKey": "rear-delt-fly",
+      "imageName": "rear-delt-fly",
+      "loadType": "dumbbell",
+      "name": "Pájaros con mancuernas",
+      "primaryMuscle": "rearDelts",
+      "secondaryMuscles": [
         "upperBack"
       ],
-      "techniqueCues" : [
+      "techniqueCues": [
         "Torso inclinado",
         "Abrí sin impulso"
       ],
-      "weightStep" : 1
+      "weightStep": 1
     },
     {
-      "catalogKey" : "barbell-curl",
-      "imageName" : "barbell-curl",
-      "loadType" : "barbell",
-      "name" : "Curl con barra",
-      "primaryMuscle" : "biceps",
-      "secondaryMuscles" : [
+      "catalogKey": "barbell-curl",
+      "imageName": "barbell-curl",
+      "loadType": "barbell",
+      "name": "Curl con barra",
+      "primaryMuscle": "biceps",
+      "secondaryMuscles": [
         "forearms"
       ],
-      "techniqueCues" : [
+      "techniqueCues": [
         "Codos quietos",
         "Sin balancearte"
       ],
-      "weightStep" : 2.5
+      "weightStep": 2.5
     },
     {
-      "catalogKey" : "dumbbell-curl",
-      "imageName" : "dumbbell-curl",
-      "loadType" : "dumbbell",
-      "name" : "Curl con mancuernas",
-      "primaryMuscle" : "biceps",
-      "secondaryMuscles" : [
+      "catalogKey": "dumbbell-curl",
+      "imageName": "dumbbell-curl",
+      "loadType": "dumbbell",
+      "name": "Curl con mancuernas",
+      "primaryMuscle": "biceps",
+      "secondaryMuscles": [
         "forearms"
       ],
-      "techniqueCues" : [
+      "techniqueCues": [
         "Codos pegados al torso",
         "Girá la muñeca al subir"
       ],
-      "weightStep" : 1
+      "weightStep": 1
     },
     {
-      "catalogKey" : "hammer-curl",
-      "imageName" : "hammer-curl",
-      "loadType" : "dumbbell",
-      "name" : "Curl martillo",
-      "primaryMuscle" : "biceps",
-      "secondaryMuscles" : [
+      "catalogKey": "hammer-curl",
+      "imageName": "hammer-curl",
+      "loadType": "dumbbell",
+      "name": "Curl martillo",
+      "primaryMuscle": "biceps",
+      "secondaryMuscles": [
         "forearms"
       ],
-      "techniqueCues" : [
+      "techniqueCues": [
         "Palmas enfrentadas"
       ],
-      "weightStep" : 1
+      "weightStep": 1
     },
     {
-      "catalogKey" : "preacher-curl",
-      "imageName" : "preacher-curl",
-      "loadType" : "barbell",
-      "name" : "Curl en banco Scott",
-      "primaryMuscle" : "biceps",
-      "secondaryMuscles" : [
-
-      ],
-      "techniqueCues" : [
+      "catalogKey": "preacher-curl",
+      "imageName": "preacher-curl",
+      "loadType": "barbell",
+      "name": "Curl en banco Scott",
+      "primaryMuscle": "biceps",
+      "secondaryMuscles": [],
+      "techniqueCues": [
         "Brazos apoyados",
         "Bajá hasta extender"
       ],
-      "weightStep" : 2.5
+      "weightStep": 2.5
     },
     {
-      "catalogKey" : "cable-curl",
-      "imageName" : "cable-curl",
-      "loadType" : "cable",
-      "name" : "Curl en polea",
-      "primaryMuscle" : "biceps",
-      "secondaryMuscles" : [
+      "catalogKey": "cable-curl",
+      "imageName": "cable-curl",
+      "loadType": "cable",
+      "name": "Curl en polea",
+      "primaryMuscle": "biceps",
+      "secondaryMuscles": [
         "forearms"
       ],
-      "techniqueCues" : [
+      "techniqueCues": [
         "Codos fijos"
       ],
-      "weightStep" : 2.5
+      "weightStep": 2.5
     },
     {
-      "catalogKey" : "incline-dumbbell-curl",
-      "imageName" : "incline-dumbbell-curl",
-      "loadType" : "dumbbell",
-      "name" : "Curl inclinado con mancuernas",
-      "primaryMuscle" : "biceps",
-      "secondaryMuscles" : [
-
-      ],
-      "techniqueCues" : [
+      "catalogKey": "incline-dumbbell-curl",
+      "imageName": "incline-dumbbell-curl",
+      "loadType": "dumbbell",
+      "name": "Curl inclinado con mancuernas",
+      "primaryMuscle": "biceps",
+      "secondaryMuscles": [],
+      "techniqueCues": [
         "Brazos colgando atrás"
       ],
-      "weightStep" : 1
+      "weightStep": 1
     },
     {
-      "catalogKey" : "triceps-pushdown",
-      "imageName" : "triceps-pushdown",
-      "loadType" : "cable",
-      "name" : "Extensión de tríceps en polea",
-      "primaryMuscle" : "triceps",
-      "secondaryMuscles" : [
-
-      ],
-      "techniqueCues" : [
+      "catalogKey": "triceps-pushdown",
+      "imageName": "triceps-pushdown",
+      "loadType": "cable",
+      "name": "Extensión de tríceps en polea",
+      "primaryMuscle": "triceps",
+      "secondaryMuscles": [],
+      "techniqueCues": [
         "Codos pegados",
         "Extendé del todo"
       ],
-      "weightStep" : 2.5
+      "weightStep": 2.5
     },
     {
-      "catalogKey" : "overhead-triceps-extension",
-      "imageName" : "overhead-triceps-extension",
-      "loadType" : "cable",
-      "name" : "Extensión de tríceps sobre la cabeza",
-      "primaryMuscle" : "triceps",
-      "secondaryMuscles" : [
-
-      ],
-      "techniqueCues" : [
+      "catalogKey": "overhead-triceps-extension",
+      "imageName": "overhead-triceps-extension",
+      "loadType": "cable",
+      "name": "Extensión de tríceps sobre la cabeza",
+      "primaryMuscle": "triceps",
+      "secondaryMuscles": [],
+      "techniqueCues": [
         "Codos apuntando arriba"
       ],
-      "weightStep" : 2.5
+      "weightStep": 2.5
     },
     {
-      "catalogKey" : "skull-crusher",
-      "imageName" : "skull-crusher",
-      "loadType" : "barbell",
-      "name" : "Press francés",
-      "primaryMuscle" : "triceps",
-      "secondaryMuscles" : [
-
-      ],
-      "techniqueCues" : [
+      "catalogKey": "skull-crusher",
+      "imageName": "skull-crusher",
+      "loadType": "barbell",
+      "name": "Press francés",
+      "primaryMuscle": "triceps",
+      "secondaryMuscles": [],
+      "techniqueCues": [
         "Barra a la frente",
         "Codos quietos"
       ],
-      "weightStep" : 2.5
+      "weightStep": 2.5
     },
     {
-      "catalogKey" : "close-grip-bench-press",
-      "loadType" : "barbell",
-      "name" : "Press de banca agarre cerrado",
-      "primaryMuscle" : "triceps",
-      "secondaryMuscles" : [
+      "catalogKey": "close-grip-bench-press",
+      "loadType": "barbell",
+      "name": "Press de banca agarre cerrado",
+      "primaryMuscle": "triceps",
+      "secondaryMuscles": [
         "chest",
         "frontDelts"
       ],
-      "techniqueCues" : [
+      "techniqueCues": [
         "Manos al ancho de hombros",
         "Codos pegados"
       ],
-      "weightStep" : 2.5
+      "weightStep": 2.5
     },
     {
-      "catalogKey" : "triceps-dip-machine",
-      "imageName" : "triceps-dip-machine",
-      "loadType" : "machine",
-      "name" : "Fondos en máquina",
-      "primaryMuscle" : "triceps",
-      "secondaryMuscles" : [
+      "catalogKey": "triceps-dip-machine",
+      "imageName": "triceps-dip-machine",
+      "loadType": "machine",
+      "name": "Fondos en máquina",
+      "primaryMuscle": "triceps",
+      "secondaryMuscles": [
         "chest"
       ],
-      "techniqueCues" : [
+      "techniqueCues": [
         "Torso erguido"
       ],
-      "weightStep" : 5
+      "weightStep": 5
     },
     {
-      "catalogKey" : "dumbbell-kickback",
-      "imageName" : "dumbbell-kickback",
-      "loadType" : "dumbbell",
-      "name" : "Patada de tríceps",
-      "primaryMuscle" : "triceps",
-      "secondaryMuscles" : [
-
-      ],
-      "techniqueCues" : [
+      "catalogKey": "dumbbell-kickback",
+      "imageName": "dumbbell-kickback",
+      "loadType": "dumbbell",
+      "name": "Patada de tríceps",
+      "primaryMuscle": "triceps",
+      "secondaryMuscles": [],
+      "techniqueCues": [
         "Brazo paralelo al piso"
       ],
-      "weightStep" : 1
+      "weightStep": 1
     },
     {
-      "catalogKey" : "wrist-curl",
-      "imageName" : "wrist-curl",
-      "loadType" : "dumbbell",
-      "name" : "Curl de muñeca",
-      "primaryMuscle" : "forearms",
-      "secondaryMuscles" : [
-
-      ],
-      "techniqueCues" : [
+      "catalogKey": "wrist-curl",
+      "imageName": "wrist-curl",
+      "loadType": "dumbbell",
+      "name": "Curl de muñeca",
+      "primaryMuscle": "forearms",
+      "secondaryMuscles": [],
+      "techniqueCues": [
         "Antebrazo apoyado"
       ],
-      "weightStep" : 1
+      "weightStep": 1
     },
     {
-      "catalogKey" : "farmers-walk",
-      "imageName" : "farmers-walk",
-      "loadType" : "dumbbell",
-      "name" : "Caminata del granjero",
-      "primaryMuscle" : "forearms",
-      "secondaryMuscles" : [
+      "catalogKey": "farmers-walk",
+      "imageName": "farmers-walk",
+      "loadType": "dumbbell",
+      "name": "Caminata del granjero",
+      "primaryMuscle": "forearms",
+      "secondaryMuscles": [
         "upperBack",
         "abs"
       ],
-      "techniqueCues" : [
+      "techniqueCues": [
         "Hombros atrás",
         "Pasos cortos"
       ],
-      "weightStep" : 2
+      "weightStep": 2
     },
     {
-      "catalogKey" : "crunch",
-      "imageName" : "crunch",
-      "loadType" : "bodyweight",
-      "name" : "Abdominales",
-      "primaryMuscle" : "abs",
-      "secondaryMuscles" : [
-
-      ],
-      "techniqueCues" : [
+      "catalogKey": "crunch",
+      "imageName": "crunch",
+      "loadType": "bodyweight",
+      "name": "Abdominales",
+      "primaryMuscle": "abs",
+      "secondaryMuscles": [],
+      "techniqueCues": [
         "Despegá solo los hombros"
       ],
-      "weightStep" : 2.5
+      "weightStep": 2.5
     },
     {
-      "catalogKey" : "hanging-leg-raise",
-      "imageName" : "hanging-leg-raise",
-      "loadType" : "bodyweight",
-      "name" : "Elevación de piernas colgado",
-      "primaryMuscle" : "abs",
-      "secondaryMuscles" : [
+      "catalogKey": "hanging-leg-raise",
+      "imageName": "hanging-leg-raise",
+      "loadType": "bodyweight",
+      "name": "Elevación de piernas colgado",
+      "primaryMuscle": "abs",
+      "secondaryMuscles": [
         "obliques"
       ],
-      "techniqueCues" : [
+      "techniqueCues": [
         "Sin balancearte",
         "Pelvis hacia arriba"
       ],
-      "weightStep" : 2.5
+      "weightStep": 2.5
     },
     {
-      "catalogKey" : "cable-crunch",
-      "imageName" : "cable-crunch",
-      "loadType" : "cable",
-      "name" : "Crunch en polea",
-      "primaryMuscle" : "abs",
-      "secondaryMuscles" : [
-
-      ],
-      "techniqueCues" : [
+      "catalogKey": "cable-crunch",
+      "imageName": "cable-crunch",
+      "loadType": "cable",
+      "name": "Crunch en polea",
+      "primaryMuscle": "abs",
+      "secondaryMuscles": [],
+      "techniqueCues": [
         "Cadera quieta",
         "Codos a las rodillas"
       ],
-      "weightStep" : 2.5
+      "weightStep": 2.5
     },
     {
-      "catalogKey" : "ab-wheel",
-      "imageName" : "ab-wheel",
-      "loadType" : "bodyweight",
-      "name" : "Rueda abdominal",
-      "primaryMuscle" : "abs",
-      "secondaryMuscles" : [
+      "catalogKey": "ab-wheel",
+      "imageName": "ab-wheel",
+      "loadType": "bodyweight",
+      "name": "Rueda abdominal",
+      "primaryMuscle": "abs",
+      "secondaryMuscles": [
         "obliques"
       ],
-      "techniqueCues" : [
+      "techniqueCues": [
         "Espalda sin arquear"
       ],
-      "weightStep" : 2.5
+      "weightStep": 2.5
     },
     {
-      "catalogKey" : "russian-twist",
-      "imageName" : "russian-twist",
-      "loadType" : "weightedBodyweight",
-      "name" : "Giros rusos",
-      "primaryMuscle" : "obliques",
-      "secondaryMuscles" : [
+      "catalogKey": "russian-twist",
+      "imageName": "russian-twist",
+      "loadType": "weightedBodyweight",
+      "name": "Giros rusos",
+      "primaryMuscle": "obliques",
+      "secondaryMuscles": [
         "abs"
       ],
-      "techniqueCues" : [
+      "techniqueCues": [
         "Pies despegados",
         "Girá el torso"
       ],
-      "weightStep" : 2.5
+      "weightStep": 2.5
     },
     {
-      "catalogKey" : "cable-woodchop",
-      "imageName" : "cable-woodchop",
-      "loadType" : "cable",
-      "name" : "Leñador en polea",
-      "primaryMuscle" : "obliques",
-      "secondaryMuscles" : [
+      "catalogKey": "cable-woodchop",
+      "imageName": "cable-woodchop",
+      "loadType": "cable",
+      "name": "Leñador en polea",
+      "primaryMuscle": "obliques",
+      "secondaryMuscles": [
         "abs"
       ],
-      "techniqueCues" : [
+      "techniqueCues": [
         "Girá desde el torso",
         "Brazos casi rectos"
       ],
-      "weightStep" : 2.5
+      "weightStep": 2.5
     },
     {
-      "catalogKey" : "dumbbell-side-bend",
-      "imageName" : "dumbbell-side-bend",
-      "loadType" : "dumbbell",
-      "name" : "Inclinaciones laterales",
-      "primaryMuscle" : "obliques",
-      "secondaryMuscles" : [
-
-      ],
-      "techniqueCues" : [
+      "catalogKey": "dumbbell-side-bend",
+      "imageName": "dumbbell-side-bend",
+      "loadType": "dumbbell",
+      "name": "Inclinaciones laterales",
+      "primaryMuscle": "obliques",
+      "secondaryMuscles": [],
+      "techniqueCues": [
         "Solo de costado"
       ],
-      "weightStep" : 2
+      "weightStep": 2
     },
     {
-      "catalogKey" : "hip-thrust",
-      "imageName" : "hip-thrust",
-      "loadType" : "barbell",
-      "name" : "Hip thrust",
-      "primaryMuscle" : "glutes",
-      "secondaryMuscles" : [
+      "catalogKey": "hip-thrust",
+      "imageName": "hip-thrust",
+      "loadType": "barbell",
+      "name": "Hip thrust",
+      "primaryMuscle": "glutes",
+      "secondaryMuscles": [
         "hamstrings"
       ],
-      "techniqueCues" : [
+      "techniqueCues": [
         "Mentón al pecho",
         "Apretá arriba",
         "Tibias verticales"
       ],
-      "weightStep" : 2.5
+      "weightStep": 2.5
     },
     {
-      "catalogKey" : "hip-thrust-machine",
-      "imageName" : "hip-thrust-machine",
-      "loadType" : "machine",
-      "name" : "Hip thrust en máquina",
-      "primaryMuscle" : "glutes",
-      "secondaryMuscles" : [
+      "catalogKey": "hip-thrust-machine",
+      "imageName": "hip-thrust-machine",
+      "loadType": "machine",
+      "name": "Hip thrust en máquina",
+      "primaryMuscle": "glutes",
+      "secondaryMuscles": [
         "hamstrings"
       ],
-      "techniqueCues" : [
+      "techniqueCues": [
         "Apretá arriba"
       ],
-      "weightStep" : 5
+      "weightStep": 5
     },
     {
-      "catalogKey" : "cable-kickback",
-      "imageName" : "cable-kickback",
-      "loadType" : "cable",
-      "name" : "Patada de glúteo en polea",
-      "primaryMuscle" : "glutes",
-      "secondaryMuscles" : [
+      "catalogKey": "cable-kickback",
+      "imageName": "cable-kickback",
+      "loadType": "cable",
+      "name": "Patada de glúteo en polea",
+      "primaryMuscle": "glutes",
+      "secondaryMuscles": [
         "hamstrings"
       ],
-      "techniqueCues" : [
+      "techniqueCues": [
         "Cadera quieta"
       ],
-      "weightStep" : 2.5
+      "weightStep": 2.5
     },
     {
-      "catalogKey" : "hip-abduction",
-      "imageName" : "hip-abduction",
-      "loadType" : "machine",
-      "name" : "Abducción de cadera en máquina",
-      "primaryMuscle" : "glutes",
-      "secondaryMuscles" : [
-
-      ],
-      "techniqueCues" : [
+      "catalogKey": "hip-abduction",
+      "imageName": "hip-abduction",
+      "loadType": "machine",
+      "name": "Abducción de cadera en máquina",
+      "primaryMuscle": "glutes",
+      "secondaryMuscles": [],
+      "techniqueCues": [
         "Torso levemente adelante"
       ],
-      "weightStep" : 5
+      "weightStep": 5
     },
     {
-      "catalogKey" : "back-squat",
-      "loadType" : "barbell",
-      "name" : "Sentadilla",
-      "primaryMuscle" : "quads",
-      "secondaryMuscles" : [
+      "catalogKey": "back-squat",
+      "loadType": "barbell",
+      "name": "Sentadilla",
+      "primaryMuscle": "quads",
+      "secondaryMuscles": [
         "glutes",
         "adductors"
       ],
-      "techniqueCues" : [
+      "techniqueCues": [
         "Rodillas hacia afuera",
         "Pecho arriba",
         "Bajá hasta la paralela"
       ],
-      "weightStep" : 2.5
+      "weightStep": 2.5
     },
     {
-      "catalogKey" : "front-squat",
-      "imageName" : "front-squat",
-      "loadType" : "barbell",
-      "name" : "Sentadilla frontal",
-      "primaryMuscle" : "quads",
-      "secondaryMuscles" : [
+      "catalogKey": "front-squat",
+      "imageName": "front-squat",
+      "loadType": "barbell",
+      "name": "Sentadilla frontal",
+      "primaryMuscle": "quads",
+      "secondaryMuscles": [
         "glutes",
         "abs"
       ],
-      "techniqueCues" : [
+      "techniqueCues": [
         "Codos altos",
         "Torso erguido"
       ],
-      "weightStep" : 2.5
+      "weightStep": 2.5
     },
     {
-      "catalogKey" : "leg-press",
-      "imageName" : "leg-press",
-      "loadType" : "machine",
-      "name" : "Prensa de piernas",
-      "primaryMuscle" : "quads",
-      "secondaryMuscles" : [
+      "catalogKey": "leg-press",
+      "imageName": "leg-press",
+      "loadType": "machine",
+      "name": "Prensa de piernas",
+      "primaryMuscle": "quads",
+      "secondaryMuscles": [
         "glutes",
         "adductors"
       ],
-      "techniqueCues" : [
+      "techniqueCues": [
         "Espalda pegada al respaldo",
         "No bloquees las rodillas"
       ],
-      "weightStep" : 5
+      "weightStep": 5
     },
     {
-      "catalogKey" : "leg-extension",
-      "imageName" : "leg-extension",
-      "loadType" : "machine",
-      "name" : "Extensión de cuádriceps",
-      "primaryMuscle" : "quads",
-      "secondaryMuscles" : [
-
-      ],
-      "techniqueCues" : [
+      "catalogKey": "leg-extension",
+      "imageName": "leg-extension",
+      "loadType": "machine",
+      "name": "Extensión de cuádriceps",
+      "primaryMuscle": "quads",
+      "secondaryMuscles": [],
+      "techniqueCues": [
         "Extendé del todo",
         "Bajá controlado"
       ],
-      "weightStep" : 5
+      "weightStep": 5
     },
     {
-      "catalogKey" : "hack-squat",
-      "imageName" : "hack-squat",
-      "loadType" : "machine",
-      "name" : "Sentadilla hack",
-      "primaryMuscle" : "quads",
-      "secondaryMuscles" : [
+      "catalogKey": "hack-squat",
+      "imageName": "hack-squat",
+      "loadType": "machine",
+      "name": "Sentadilla hack",
+      "primaryMuscle": "quads",
+      "secondaryMuscles": [
         "glutes"
       ],
-      "techniqueCues" : [
+      "techniqueCues": [
         "Espalda contra el respaldo"
       ],
-      "weightStep" : 5
+      "weightStep": 5
     },
     {
-      "catalogKey" : "bulgarian-split-squat",
-      "imageName" : "bulgarian-split-squat",
-      "loadType" : "dumbbell",
-      "name" : "Sentadilla búlgara",
-      "primaryMuscle" : "quads",
-      "secondaryMuscles" : [
+      "catalogKey": "bulgarian-split-squat",
+      "imageName": "bulgarian-split-squat",
+      "loadType": "dumbbell",
+      "name": "Sentadilla búlgara",
+      "primaryMuscle": "quads",
+      "secondaryMuscles": [
         "glutes"
       ],
-      "techniqueCues" : [
+      "techniqueCues": [
         "Pie trasero en el banco",
         "Torso erguido"
       ],
-      "weightStep" : 2
+      "weightStep": 2
     },
     {
-      "catalogKey" : "walking-lunge",
-      "imageName" : "walking-lunge",
-      "loadType" : "dumbbell",
-      "name" : "Estocadas",
-      "primaryMuscle" : "quads",
-      "secondaryMuscles" : [
+      "catalogKey": "walking-lunge",
+      "imageName": "walking-lunge",
+      "loadType": "dumbbell",
+      "name": "Estocadas",
+      "primaryMuscle": "quads",
+      "secondaryMuscles": [
         "glutes"
       ],
-      "techniqueCues" : [
+      "techniqueCues": [
         "Rodilla sobre el tobillo",
         "Paso largo"
       ],
-      "weightStep" : 2
+      "weightStep": 2
     },
     {
-      "catalogKey" : "goblet-squat",
-      "imageName" : "goblet-squat",
-      "loadType" : "dumbbell",
-      "name" : "Sentadilla goblet",
-      "primaryMuscle" : "quads",
-      "secondaryMuscles" : [
+      "catalogKey": "goblet-squat",
+      "imageName": "goblet-squat",
+      "loadType": "dumbbell",
+      "name": "Sentadilla goblet",
+      "primaryMuscle": "quads",
+      "secondaryMuscles": [
         "glutes"
       ],
-      "techniqueCues" : [
+      "techniqueCues": [
         "Mancuerna pegada al pecho"
       ],
-      "weightStep" : 2
+      "weightStep": 2
     },
     {
-      "catalogKey" : "romanian-deadlift",
-      "imageName" : "romanian-deadlift",
-      "loadType" : "barbell",
-      "name" : "Peso muerto rumano",
-      "primaryMuscle" : "hamstrings",
-      "secondaryMuscles" : [
+      "catalogKey": "romanian-deadlift",
+      "imageName": "romanian-deadlift",
+      "loadType": "barbell",
+      "name": "Peso muerto rumano",
+      "primaryMuscle": "hamstrings",
+      "secondaryMuscles": [
         "glutes",
         "lowerBack"
       ],
-      "techniqueCues" : [
+      "techniqueCues": [
         "Cadera atrás",
         "Barra pegada a las piernas",
         "Rodillas apenas flexionadas"
       ],
-      "weightStep" : 2.5
+      "weightStep": 2.5
     },
     {
-      "catalogKey" : "lying-leg-curl",
-      "imageName" : "lying-leg-curl",
-      "loadType" : "machine",
-      "name" : "Curl femoral acostado",
-      "primaryMuscle" : "hamstrings",
-      "secondaryMuscles" : [
+      "catalogKey": "lying-leg-curl",
+      "imageName": "lying-leg-curl",
+      "loadType": "machine",
+      "name": "Curl femoral acostado",
+      "primaryMuscle": "hamstrings",
+      "secondaryMuscles": [
         "calves"
       ],
-      "techniqueCues" : [
+      "techniqueCues": [
         "Cadera pegada al banco",
         "Bajá controlado"
       ],
-      "weightStep" : 5
+      "weightStep": 5
     },
     {
-      "catalogKey" : "seated-leg-curl",
-      "imageName" : "seated-leg-curl",
-      "loadType" : "machine",
-      "name" : "Curl femoral sentado",
-      "primaryMuscle" : "hamstrings",
-      "secondaryMuscles" : [
+      "catalogKey": "seated-leg-curl",
+      "imageName": "seated-leg-curl",
+      "loadType": "machine",
+      "name": "Curl femoral sentado",
+      "primaryMuscle": "hamstrings",
+      "secondaryMuscles": [
         "calves"
       ],
-      "techniqueCues" : [
+      "techniqueCues": [
         "Muslos trabados"
       ],
-      "weightStep" : 5
+      "weightStep": 5
     },
     {
-      "catalogKey" : "nordic-curl",
-      "imageName" : "nordic-curl",
-      "loadType" : "bodyweight",
-      "name" : "Curl nórdico",
-      "primaryMuscle" : "hamstrings",
-      "secondaryMuscles" : [
-
-      ],
-      "techniqueCues" : [
+      "catalogKey": "nordic-curl",
+      "imageName": "nordic-curl",
+      "loadType": "bodyweight",
+      "name": "Curl nórdico",
+      "primaryMuscle": "hamstrings",
+      "secondaryMuscles": [],
+      "techniqueCues": [
         "Bajá lo más lento posible"
       ],
-      "weightStep" : 2.5
+      "weightStep": 2.5
     },
     {
-      "catalogKey" : "hip-adduction",
-      "imageName" : "hip-adduction",
-      "loadType" : "machine",
-      "name" : "Aducción de cadera en máquina",
-      "primaryMuscle" : "adductors",
-      "secondaryMuscles" : [
-
-      ],
-      "techniqueCues" : [
+      "catalogKey": "hip-adduction",
+      "imageName": "hip-adduction",
+      "loadType": "machine",
+      "name": "Aducción de cadera en máquina",
+      "primaryMuscle": "adductors",
+      "secondaryMuscles": [],
+      "techniqueCues": [
         "Cerrá controlado"
       ],
-      "weightStep" : 5
+      "weightStep": 5
     },
     {
-      "catalogKey" : "sumo-goblet-squat",
-      "imageName" : "sumo-goblet-squat",
-      "loadType" : "dumbbell",
-      "name" : "Sentadilla sumo con mancuerna",
-      "primaryMuscle" : "adductors",
-      "secondaryMuscles" : [
+      "catalogKey": "sumo-goblet-squat",
+      "imageName": "sumo-goblet-squat",
+      "loadType": "dumbbell",
+      "name": "Sentadilla sumo con mancuerna",
+      "primaryMuscle": "adductors",
+      "secondaryMuscles": [
         "quads",
         "glutes"
       ],
-      "techniqueCues" : [
+      "techniqueCues": [
         "Pies bien abiertos",
         "Rodillas hacia afuera"
       ],
-      "weightStep" : 2
+      "weightStep": 2
     },
     {
-      "catalogKey" : "standing-calf-raise",
-      "imageName" : "standing-calf-raise",
-      "loadType" : "machine",
-      "name" : "Elevación de talones de pie",
-      "primaryMuscle" : "calves",
-      "secondaryMuscles" : [
-
-      ],
-      "techniqueCues" : [
+      "catalogKey": "standing-calf-raise",
+      "imageName": "standing-calf-raise",
+      "loadType": "machine",
+      "name": "Elevación de talones de pie",
+      "primaryMuscle": "calves",
+      "secondaryMuscles": [],
+      "techniqueCues": [
         "Pausa arriba",
         "Estirá abajo"
       ],
-      "weightStep" : 5
+      "weightStep": 5
     },
     {
-      "catalogKey" : "seated-calf-raise",
-      "imageName" : "seated-calf-raise",
-      "loadType" : "machine",
-      "name" : "Elevación de talones sentado",
-      "primaryMuscle" : "calves",
-      "secondaryMuscles" : [
-
-      ],
-      "techniqueCues" : [
+      "catalogKey": "seated-calf-raise",
+      "imageName": "seated-calf-raise",
+      "loadType": "machine",
+      "name": "Elevación de talones sentado",
+      "primaryMuscle": "calves",
+      "secondaryMuscles": [],
+      "techniqueCues": [
         "Pausa arriba"
       ],
-      "weightStep" : 5
+      "weightStep": 5
     },
     {
-      "catalogKey" : "leg-press-calf-raise",
-      "imageName" : "leg-press-calf-raise",
-      "loadType" : "machine",
-      "name" : "Gemelos en prensa",
-      "primaryMuscle" : "calves",
-      "secondaryMuscles" : [
-
-      ],
-      "techniqueCues" : [
+      "catalogKey": "leg-press-calf-raise",
+      "imageName": "leg-press-calf-raise",
+      "loadType": "machine",
+      "name": "Gemelos en prensa",
+      "primaryMuscle": "calves",
+      "secondaryMuscles": [],
+      "techniqueCues": [
         "Rodillas extendidas"
       ],
-      "weightStep" : 5
+      "weightStep": 5
+    },
+    {
+      "catalogKey": "assisted-pull-up",
+      "name": "Dominadas asistidas",
+      "primaryMuscle": "lats",
+      "secondaryMuscles": [
+        "biceps",
+        "upperBack"
+      ],
+      "loadType": "machine",
+      "weightStep": 5,
+      "imageName": "pull-up",
+      "techniqueCues": [
+        "Pecho hacia la barra",
+        "Codos hacia abajo",
+        "Bajá controlado"
+      ]
+    },
+    {
+      "catalogKey": "leg-press-high-feet",
+      "name": "Prensa con pies altos",
+      "primaryMuscle": "glutes",
+      "secondaryMuscles": [
+        "hamstrings",
+        "quads"
+      ],
+      "loadType": "machine",
+      "weightStep": 10,
+      "imageName": "leg-press",
+      "techniqueCues": [
+        "Pies altos en la plataforma",
+        "Empujá con los talones",
+        "Sin despegar la lumbar"
+      ]
     }
   ],
-  "version" : "2026.09.27-2346"
+  "version": "2026.12.01-web2"
 }

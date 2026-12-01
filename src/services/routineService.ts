@@ -21,11 +21,33 @@ export function foldText(text: string): string {
     .toLowerCase()
 }
 
+const SEARCH_ALIASES: Record<string, string> = {
+  'pec-deck': 'pec deck peck deck mariposa',
+  'triceps-pushdown': 'pushdown polea triceps',
+  'hip-abduction': 'abductores abductor',
+  'hip-adduction': 'aductores aductor',
+  'skull-crusher': 'press frances rompecraneos',
+  'close-grip-lat-pulldown': 'triangulo agarre cerrado jalon',
+  'lat-pulldown': 'barra larga jalon pecho dorsalera',
+  'incline-dumbbell-curl': 'curl inclinado',
+  'seated-leg-curl': 'curl femoral',
+  'lying-leg-curl': 'curl femoral',
+  'overhead-triceps-extension': 'extension sobre la cabeza',
+}
+
 export function matchesExercise(exercise: Exercise, query: string, muscle: Muscle | null): boolean {
   if (muscle && exercise.primaryMuscle !== muscle) return false
   const trimmed = query.trim()
   if (!trimmed) return true
-  return foldText(exercise.name).includes(foldText(trimmed))
+  const needle = foldText(trimmed)
+  if (foldText(exercise.name).includes(needle)) return true
+  if (exercise.catalogKey) {
+    const keyWords = exercise.catalogKey.replace(/-/g, ' ')
+    if (foldText(keyWords).includes(needle)) return true
+    const alias = SEARCH_ALIASES[exercise.catalogKey]
+    if (alias && foldText(alias).includes(needle)) return true
+  }
+  return false
 }
 
 export function defaultSessionName(existingCount: number): string {

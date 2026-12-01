@@ -1814,3 +1814,121 @@
   box-shadow: 0 10px 28px rgba(0, 0, 0, 0.25);
   animation: fadeIn 180ms ease-out;
 }
+
+/* ==========================================================================
+   SwiftUI-inspired Spring Micro-Animations (H6 / RNF-03 / D-126)
+   ========================================================================== */
+@keyframes checkBounce {
+  0% {
+    transform: scale(0.76);
+  }
+  45% {
+    transform: scale(1.26);
+  }
+  75% {
+    transform: scale(0.94);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.set-row__check--done svg {
+  animation: checkBounce 360ms var(--spring);
+}
+
+@keyframes cardSwap {
+  from {
+    opacity: 0;
+    transform: scale(0.975) translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.anim-card-swap {
+  animation: cardSwap 240ms var(--spring);
+}
+
+@keyframes expandIn {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.anim-expand-in {
+  animation: expandIn 200ms var(--spring);
+}
+
+@keyframes sealBounce {
+  0% {
+    opacity: 0;
+    transform: scale(0.45);
+  }
+  55% {
+    opacity: 1;
+    transform: scale(1.14);
+  }
+  78% {
+    transform: scale(0.95);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.summary-screen__icon {
+  animation: sealBounce 520ms var(--spring);
+}
+
+.weight-ruler__bar {
+  transform-origin: top center;
+  transition: transform 140ms ease-out, opacity 140ms ease-out;
+}
+
+.weight-ruler__tick {
+  transition: opacity 140ms ease-out;
+}
+
+.json-textarea {
+  width: 100%;
+  min-height: 180px;
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--separator-strong);
+  background: var(--bg-card);
+  color: var(--text-primary);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 13px;
+  line-height: 1.45;
+  resize: vertical;
+  outline: none;
+}
+
+.json-textarea:focus {
+  border-color: var(--accent);
+}
+
+/* D-126: Reduce Motion replaces all springs and translations with gentle 150ms fade */
+@media (prefers-reduced-motion: reduce) {
+  .set-row__check--done svg,
+  .anim-card-swap,
+  .anim-expand-in,
+  .summary-screen__icon,
+  .workout-cover,
+  .sheet-panel,
+  .action-sheet,
+  .rest-timer,
+  .set-row__trophy {
+    animation: fadeIn 150ms linear !important;
+  }
+}
+
