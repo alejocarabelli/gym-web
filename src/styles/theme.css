@@ -1,6 +1,6 @@
 /* ==========================================================================
-   Gym Design System — Native iOS 26 Aesthetic & Petrol Accent (D-130)
-   Light & Dark mode, Liquid Glass chrome, reduced motion & transparency.
+   Gym Design System v3 — Sculptural Liquid Glass & Petrol Accent (D-130)
+   Studio-lit atmospheric backdrop + specular rim-lit glass in Light & Dark.
    ========================================================================== */
 
 :root {
@@ -9,53 +9,109 @@
   /* Petrol Accent (D-130) */
   --accent: #24505f;
   --accent-rgb: 36, 80, 95;
-  --accent-hover: #1d424f;
+  --accent-hover: #1c414e;
   --accent-soft: rgba(36, 80, 95, 0.12);
-  --accent-soft-strong: rgba(36, 80, 95, 0.18);
+  --accent-soft-strong: rgba(36, 80, 95, 0.2);
   --on-accent: #ffffff;
 
   /* Activity grid 4-level ramp (L-04, D-120) */
-  --grid-0: #e5e5ea;
-  --grid-1: rgba(36, 80, 95, 0.45);
+  --grid-0: rgba(28, 34, 40, 0.08);
+  --grid-1: rgba(36, 80, 95, 0.44);
   --grid-2: rgba(36, 80, 95, 0.72);
   --grid-3: #24505f;
 
-  /* Surfaces */
-  --bg-grouped: #f2f2f7;
-  --bg-base: #ffffff;
-  --bg-card: #ffffff;
-  --bg-card-elevated: #ffffff;
-  --technique-bg: #edf1f2;
-  --bg-fill-secondary: rgba(120, 120, 128, 0.14);
-  --bg-fill-tertiary: rgba(118, 118, 128, 0.12);
-  --bg-fill-quaternary: rgba(116, 116, 128, 0.08);
-  --separator: rgba(60, 60, 67, 0.12);
-  --separator-strong: rgba(60, 60, 67, 0.22);
+  /* Studio Ambient Canvas */
+  --bg-grouped: #e8ecf0;
+  --bg-base: #eef1f4;
+  --ambient-canvas:
+    radial-gradient(120% 75% at 12% 6%, rgba(255, 255, 255, 0.95) 0%, rgba(255, 255, 255, 0) 56%),
+    radial-gradient(95% 68% at 88% 18%, rgba(36, 80, 95, 0.14) 0%, rgba(36, 80, 95, 0) 60%),
+    radial-gradient(100% 70% at 22% 84%, rgba(36, 80, 95, 0.1) 0%, rgba(36, 80, 95, 0) 58%),
+    linear-gradient(148deg, #f3f5f7 0%, #e4e8ec 48%, #dce2e7 100%);
 
-  /* Liquid Glass floating controls */
-  --glass-bg: rgba(255, 255, 255, 0.76);
-  --glass-border: rgba(255, 255, 255, 0.65);
-  --glass-shadow: 0 8px 28px rgba(15, 23, 30, 0.12), 0 1px 2px rgba(15, 23, 30, 0.06);
-  --glass-accent-bg: rgba(36, 80, 95, 0.92);
-  --glass-accent-border: rgba(255, 255, 255, 0.22);
-  --glass-accent-shadow: 0 10px 26px rgba(36, 80, 95, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.24);
-  --glass-blur: blur(22px) saturate(185%);
+  /* Frosted Liquid Glass Surfaces */
+  --bg-card: rgba(255, 255, 255, 0.66);
+  --bg-card-elevated: rgba(255, 255, 255, 0.82);
+  --card-gradient: linear-gradient(
+    158deg,
+    rgba(255, 255, 255, 0.82) 0%,
+    rgba(255, 255, 255, 0.56) 100%
+  );
+  --card-blur: blur(26px) saturate(175%);
+  --rim-border: rgba(255, 255, 255, 0.85);
+  --rim-outer: rgba(22, 34, 44, 0.07);
+  --rim-top: rgba(255, 255, 255, 0.98);
+  --rim-bottom: rgba(22, 34, 44, 0.05);
+  --card-shadow:
+    0 10px 30px rgba(18, 28, 38, 0.07),
+    0 1px 2px rgba(18, 28, 38, 0.04),
+    inset 0 1px 0 var(--rim-top),
+    inset 0 -1px 0 var(--rim-bottom);
+
+  --technique-bg: #edf1f2;
+  --bg-fill-secondary: rgba(28, 38, 46, 0.12);
+  --bg-fill-tertiary: rgba(28, 38, 46, 0.075);
+  --bg-fill-quaternary: rgba(28, 38, 46, 0.045);
+  --separator: rgba(24, 34, 44, 0.09);
+  --separator-strong: rgba(24, 34, 44, 0.16);
+
+  /* Floating Liquid Glass Chrome (TabBar, RestTimer, Floating Pills) */
+  --glass-bg: linear-gradient(
+    160deg,
+    rgba(255, 255, 255, 0.8) 0%,
+    rgba(248, 250, 252, 0.62) 100%
+  );
+  --glass-border: rgba(255, 255, 255, 0.9);
+  --glass-shadow:
+    0 14px 36px rgba(15, 26, 36, 0.12),
+    0 2px 6px rgba(15, 26, 36, 0.06),
+    inset 0 1.5px 0 rgba(255, 255, 255, 1),
+    inset 0 -1px 0 rgba(15, 26, 36, 0.06);
+  --glass-pill-active: linear-gradient(
+    180deg,
+    rgba(36, 80, 95, 0.15) 0%,
+    rgba(36, 80, 95, 0.09) 100%
+  );
+  --glass-accent-bg: linear-gradient(
+    165deg,
+    rgba(43, 94, 111, 0.96) 0%,
+    rgba(30, 68, 82, 0.96) 100%
+  );
+  --glass-accent-border: rgba(255, 255, 255, 0.34);
+  --glass-accent-shadow:
+    0 12px 28px rgba(36, 80, 95, 0.3),
+    0 2px 6px rgba(36, 80, 95, 0.18),
+    inset 0 1px 0 rgba(255, 255, 255, 0.35),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.14);
+  --glass-blur: blur(30px) saturate(190%);
+
+  /* Sheets */
+  --sheet-bg: linear-gradient(
+    170deg,
+    rgba(246, 248, 250, 0.9) 0%,
+    rgba(235, 239, 243, 0.86) 100%
+  );
+  --sheet-surface-bg: linear-gradient(
+    170deg,
+    rgba(255, 255, 255, 0.92) 0%,
+    rgba(246, 249, 251, 0.88) 100%
+  );
 
   /* Typography */
-  --text-primary: #1c1c1e;
-  --text-secondary: #636366;
-  --text-tertiary: #8e8e93;
+  --text-primary: #14191e;
+  --text-secondary: #56606a;
+  --text-tertiary: #848e98;
 
   /* Semantic */
   --danger: #d93025;
-  --danger-soft: rgba(217, 48, 37, 0.12);
+  --danger-soft: rgba(217, 48, 37, 0.13);
   --success: #1f7a4c;
 
   /* Radii */
-  --radius-sm: 10px;
-  --radius-md: 16px;
-  --radius-lg: 20px;
-  --radius-xl: 24px;
+  --radius-sm: 12px;
+  --radius-md: 18px;
+  --radius-lg: 24px;
+  --radius-xl: 28px;
   --radius-pill: 9999px;
 
   /* Safe area insets */
@@ -78,52 +134,117 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --accent: #4a95a8;
-    --accent-rgb: 74, 149, 168;
-    --accent-hover: #58a5b8;
-    --accent-soft: rgba(74, 149, 168, 0.18);
-    --accent-soft-strong: rgba(74, 149, 168, 0.28);
+    --accent: #56a8bc;
+    --accent-rgb: 86, 168, 188;
+    --accent-hover: #67b6ca;
+    --accent-soft: rgba(86, 168, 188, 0.18);
+    --accent-soft-strong: rgba(86, 168, 188, 0.3);
     --on-accent: #ffffff;
 
-    --grid-0: #2c2c2e;
-    --grid-1: rgba(74, 149, 168, 0.45);
-    --grid-2: rgba(74, 149, 168, 0.72);
-    --grid-3: #4a95a8;
+    --grid-0: rgba(255, 255, 255, 0.085);
+    --grid-1: rgba(86, 168, 188, 0.44);
+    --grid-2: rgba(86, 168, 188, 0.72);
+    --grid-3: #56a8bc;
 
-    --bg-grouped: #000000;
-    --bg-base: #000000;
-    --bg-card: #1c1c1e;
-    --bg-card-elevated: #242426;
+    /* Studio Obsidian Ambient Canvas (inspired by dark Liquid Glass refs) */
+    --bg-grouped: #07090b;
+    --bg-base: #07090b;
+    --ambient-canvas:
+      radial-gradient(115% 65% at 14% 4%, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0) 50%),
+      radial-gradient(95% 62% at 88% 20%, rgba(74, 149, 168, 0.22) 0%, rgba(74, 149, 168, 0) 58%),
+      radial-gradient(105% 70% at 18% 82%, rgba(74, 149, 168, 0.16) 0%, rgba(74, 149, 168, 0) 56%),
+      radial-gradient(90% 60% at 85% 92%, rgba(255, 255, 255, 0.07) 0%, rgba(255, 255, 255, 0) 52%),
+      linear-gradient(160deg, #0b0e12 0%, #07090b 52%, #0a0e12 100%);
+
+    /* Frosted Dark Liquid Glass Surfaces */
+    --bg-card: rgba(34, 38, 44, 0.56);
+    --bg-card-elevated: rgba(42, 46, 52, 0.72);
+    --card-gradient: linear-gradient(
+      158deg,
+      rgba(255, 255, 255, 0.11) 0%,
+      rgba(255, 255, 255, 0.04) 48%,
+      rgba(255, 255, 255, 0.07) 100%
+    );
+    --card-blur: blur(28px) saturate(165%);
+    --rim-border: rgba(255, 255, 255, 0.16);
+    --rim-outer: rgba(0, 0, 0, 0.45);
+    --rim-top: rgba(255, 255, 255, 0.24);
+    --rim-bottom: rgba(255, 255, 255, 0.05);
+    --card-shadow:
+      0 14px 36px rgba(0, 0, 0, 0.42),
+      0 1px 2px rgba(0, 0, 0, 0.3),
+      inset 0 1px 0 var(--rim-top),
+      inset 0 -1px 0 var(--rim-bottom);
+
     --technique-bg: #242a2f;
-    --bg-fill-secondary: rgba(120, 120, 128, 0.28);
-    --bg-fill-tertiary: rgba(118, 118, 128, 0.24);
-    --bg-fill-quaternary: rgba(116, 116, 128, 0.18);
-    --separator: rgba(255, 255, 255, 0.11);
-    --separator-strong: rgba(255, 255, 255, 0.2);
+    --bg-fill-secondary: rgba(255, 255, 255, 0.15);
+    --bg-fill-tertiary: rgba(255, 255, 255, 0.09);
+    --bg-fill-quaternary: rgba(255, 255, 255, 0.05);
+    --separator: rgba(255, 255, 255, 0.095);
+    --separator-strong: rgba(255, 255, 255, 0.19);
 
-    --glass-bg: rgba(34, 34, 38, 0.78);
-    --glass-border: rgba(255, 255, 255, 0.14);
-    --glass-shadow: 0 10px 30px rgba(0, 0, 0, 0.55), 0 1px 0 rgba(255, 255, 255, 0.08);
-    --glass-accent-bg: rgba(74, 149, 168, 0.92);
-    --glass-accent-border: rgba(255, 255, 255, 0.22);
-    --glass-accent-shadow: 0 10px 28px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+    /* Dark Floating Liquid Glass Chrome */
+    --glass-bg: linear-gradient(
+      160deg,
+      rgba(52, 58, 66, 0.68) 0%,
+      rgba(24, 28, 34, 0.72) 100%
+    );
+    --glass-border: rgba(255, 255, 255, 0.22);
+    --glass-shadow:
+      0 18px 42px rgba(0, 0, 0, 0.6),
+      0 2px 8px rgba(0, 0, 0, 0.4),
+      inset 0 1px 0 rgba(255, 255, 255, 0.28),
+      inset 0 -1px 0 rgba(255, 255, 255, 0.06);
+    --glass-pill-active: linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.16) 0%,
+      rgba(255, 255, 255, 0.09) 100%
+    );
+    --glass-accent-bg: linear-gradient(
+      165deg,
+      rgba(92, 178, 198, 0.94) 0%,
+      rgba(62, 134, 152, 0.95) 100%
+    );
+    --glass-accent-border: rgba(255, 255, 255, 0.34);
+    --glass-accent-shadow:
+      0 14px 32px rgba(0, 0, 0, 0.48),
+      0 0 0 1px rgba(86, 168, 188, 0.2),
+      inset 0 1px 0 rgba(255, 255, 255, 0.38),
+      inset 0 -1px 0 rgba(0, 0, 0, 0.18);
 
-    --text-primary: #ffffff;
-    --text-secondary: #a1a1a6;
-    --text-tertiary: #6e6e73;
+    --sheet-bg: linear-gradient(
+      170deg,
+      rgba(28, 32, 38, 0.94) 0%,
+      rgba(14, 17, 22, 0.96) 100%
+    );
+    --sheet-surface-bg: linear-gradient(
+      170deg,
+      rgba(32, 36, 43, 0.96) 0%,
+      rgba(18, 22, 28, 0.97) 100%
+    );
 
-    --danger: #ff453a;
-    --danger-soft: rgba(255, 69, 58, 0.16);
-    --success: #30d158;
+    --text-primary: #f5f7fa;
+    --text-secondary: #9aa4ae;
+    --text-tertiary: #67717b;
+
+    --danger: #ff574d;
+    --danger-soft: rgba(255, 87, 77, 0.16);
+    --success: #34d368;
   }
 }
 
 /* RNF-11: Respect Reduce Transparency */
 @media (prefers-reduced-transparency: reduce) {
   :root {
-    --glass-bg: var(--bg-card);
+    --ambient-canvas: var(--bg-grouped);
+    --card-gradient: var(--bg-base);
+    --bg-card: var(--bg-base);
+    --glass-bg: var(--bg-base);
     --glass-accent-bg: var(--accent);
     --glass-blur: none;
+    --card-blur: none;
+    --sheet-bg: var(--bg-grouped);
+    --sheet-surface-bg: var(--bg-base);
   }
 }
 
@@ -178,7 +299,7 @@ button {
 }
 
 button:disabled {
-  opacity: 0.36;
+  opacity: 0.34;
   cursor: default;
 }
 

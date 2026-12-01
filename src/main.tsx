@@ -10,11 +10,31 @@ createRoot(document.getElementById('root')!).render(
   </StrictMode>,
 )
 
-// Register Service Worker for 100% offline gym operation (RNF-04).
+// Register Service Worker with updateViaCache:'none' and automatic one-shot reload on update.
 if ('serviceWorker' in navigator && import.meta.env.PROD) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js').catch(() => {
-      // Non-fatal if browser restricts Service Workers
+    const hadController = Boolean(navigator.serviceWorker.controller)
+    let reloaded = false
+
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (hadController && !reloaded) {
+        reloaded = true
+        window.location.reload()
+      }
     })
+
+    navigator.serviceWorker
+      .register('./sw.js', { updateViaCache: 'none' })
+      .then((reg) => {
+        reg.update().catch(() => {})
+        document.addEventListener('visibilitychange', () => {
+          if (document.visibilityState === 'visible') {
+            reg.update().catch(() => {})
+          }
+        })
+      })
+      .catch(() => {
+        // Non-fatal if browser restricts Service Workers
+      })
   })
 }

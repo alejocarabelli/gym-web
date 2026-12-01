@@ -1,4 +1,4 @@
-const CACHE_NAME = 'gym-web-v2'
+const CACHE_NAME = 'gym-web-v3'
 const APP_SHELL = [
   './',
   './index.html',
@@ -11,7 +11,10 @@ const APP_SHELL = [
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(APP_SHELL)).then(() => self.skipWaiting()),
+    caches
+      .open(CACHE_NAME)
+      .then((cache) => cache.addAll(APP_SHELL))
+      .then(() => self.skipWaiting()),
   )
 })
 
@@ -31,10 +34,13 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(request.url)
   if (url.origin !== self.location.origin) return
 
-  // Navigation requests: network-first with cache fallback so updates arrive promptly while working 100% offline.
+  // Never serve sw.js from SW cache.
+  if (url.pathname.endsWith('/sw.js')) return
+
+  // Navigation requests: bypass HTTP disk cache so updates land promptly while still working 100% offline.
   if (request.mode === 'navigate') {
     event.respondWith(
-      fetch(request)
+      fetch(new Request(request, { cache: 'no-cache' }))
         .then((response) => {
           if (response.ok) {
             const copy = response.clone()
@@ -47,7 +53,7 @@ self.addEventListener('fetch', (event) => {
     return
   }
 
-  // Static assets (JS, CSS, WebP technique images, icons): cache-first with background refresh.
+  // Static assets (hashed JS/CSS, WebP technique images, icons): cache-first with background refresh.
   event.respondWith(
     caches.match(request).then((cached) => {
       const fetchPromise = fetch(request)

@@ -397,6 +397,34 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ open, onClose }) => 
             </div>
           </div>
 
+          <div className="list-section" style={{ marginBottom: 0 }}>
+            <div className="list-group">
+              <button
+                type="button"
+                className="list-row list-row--interactive"
+                onClick={async () => {
+                  hapticSelection()
+                  try {
+                    if ('serviceWorker' in navigator) {
+                      const reg = await navigator.serviceWorker.getRegistration()
+                      await reg?.update()
+                    }
+                    if ('caches' in window) {
+                      const keys = await caches.keys()
+                      await Promise.all(keys.map((k) => caches.delete(k)))
+                    }
+                    window.location.reload()
+                  } catch {
+                    window.location.reload()
+                  }
+                }}
+              >
+                <span className="list-row__title">Actualizar aplicación</span>
+                <span className="list-row__trailing tabular">v3 · Liquid Glass</span>
+              </button>
+            </div>
+          </div>
+
           <input
             ref={fileInputRef}
             type="file"
