@@ -1,0 +1,149 @@
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+
+interface RepsPickerProps {
+  reps: number
+  min?: number
+  max?: number
+  onChange: (reps: number) => void
+}
+
+const VISIBLE_ITEMS = 7
+
+/**
+ * RF-15 / D-129 · Horizontal scrollable number strip with centered petrol pill.
+ * Tapping any visible number selects it immediately (±1 is a single tap).
+ */
+export const RepsPicker: React.FC<RepsPickerProps> = ({
+  reps,
+  min = 1,
+  max = 100,
+  onChange,
+}) => {
+  const scrollRef = useRef<HTMLDivElement | null>(null)
+  const [viewportWidth, setViewportWidth] = useState(320)
+  const isProgrammaticRef = useRef(false)
+  const progTimerRef = useRef<number | null>(null)
+  const lastEmittedRepsRef = useRef<number | null>(null)
+  const lastRepsRef = useRef(reps)
+
+  useEffect(() => {
+    lastRepsRef.current = reps
+  }, [reps])
+
+  useEffect(() => {
+    const el = scrollRef.current
+    if (!el) return
+    const update = () => setViewportWidth(el.clientWidth || 320)
+    update()
+    if (typeof ResizeObserver !== 'undefined') {
+      const ro = new ResizeObserver(update)
+      ro.observe(el)
+      return () => ro.disconnect()
+    }
+  }, [])
+
+  const cellWidth = Math.max(40, viewportWidth / VISIBLE_ITEMS)
+  const sidePad = Math.max(0, (viewportWidth - cellWidth) / 2)
+
+  const scrollToReps = useCallback(
+    (value: number, smooth: boolean) => {
+      const el = scrollRef.current
+      if (!el) return
+      const targetLeft = (value - min) * cellWidth
+      if (Math.abs(el.scrollLeft - targetLeft) < 1) return
+
+      isProgrammaticRef.current = true
+      if (progTimerRef.current !== null) window.clearTimeout(progTimerRef.current)
+      el.scrollTo({ left: targetLeft, behavior: smooth ? 'smooth' : 'auto' })
+      progTimerRef.current = window.setTimeout(
+        () => {
+          isProgrammaticRef.current = false
+        },
+        smooth ? 260 : 60,
+      )
+    },
+    [cellWidth, min],
+  )
+
+  const prevViewportRef = useRef(viewportWidth)
+  const mountedRef = useRef(false)
+  useEffect(() => {
+    const resized = prevViewportRef.current !== viewportWidth
+    prevViewportRef.current = viewportWidth
+
+    if (!resized && lastEmittedRepsRef.current === reps) {
+      lastEmittedRepsRef.current = null
+      return
+    }
+    lastEmittedRepsRef.current = null
+    scrollToReps(reps, mountedRef.current && !resized)
+    mountedRef.current = true
+  }, [reps, scrollToReps, viewportWidth])
+
+  useEffect(() => {
+    return () => {
+      if (progTimerRef.current !== null) window.clearTimeout(progTimerRef.current)
+    }
+  }, [])
+
+  const handleScroll = useCallback(() => {
+    if (isProgrammaticRef.current) return
+    const el = scrollRef.current
+    if (!el) return
+    const idx = Math.round(el.scrollLeft / cellWidth)
+    const next = Math.min(max, Math.max(min, min + idx))
+    if (next !== lastRepsRef.current) {
+      lastEmittedRepsRef.current = next
+      lastRepsRef.current = next
+      onChange(next)
+    }
+  }, [cellWidth, max, min, onChange])
+
+  const numbers = useMemo(() => {
+    const arr: number[] = []
+    for (let n = min; n <= max; n++) arr.push(n)
+    return arr
+  }, [min, max])
+
+  return (
+    <div className="reps-picker" aria-label={`Repeticiones, ${reps}`}>
+      <div
+        className="reps-picker__pill"
+        style={{ width: `${Math.min(48, cellWidth)}px` }}
+        aria-hidden="true"
+      />
+      <div ref={scrollRef} className="reps-picker__scroll" onScroll={handleScroll}>
+        <div
+          className="reps-picker__track"
+          style={{ paddingLeft: `${sidePad}px`, paddingRight: `${sidePad}px` }}
+        >
+          {numbers.map((value) => {
+            const dist = Math.abs(value - reps)
+            return (
+              <button
+                key={value}
+                type="button"
+                className={`reps-picker__item tabular ${
+                  dist === 0
+                    ? 'reps-picker__item--active'
+                    : dist === 1
+                      ? 'reps-picker__item--near'
+                      : ''
+                }`}
+                style={{ width: `${cellWidth}px` }}
+                aria-label={`${value} repeticiones`}
+                aria-pressed={dist === 0}
+                onClick={() => {
+                  lastEmittedRepsRef.current = null
+                  onChange(value)
+                }}
+              >
+                {value}
+              </button>
+            )
+          })}
+        </div>
+      </div>
+    </div>
+  )
+}

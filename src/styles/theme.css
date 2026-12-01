@@ -1,0 +1,192 @@
+/* ==========================================================================
+   Gym Design System — Native iOS 26 Aesthetic & Petrol Accent (D-130)
+   Light & Dark mode, Liquid Glass chrome, reduced motion & transparency.
+   ========================================================================== */
+
+:root {
+  color-scheme: light dark;
+
+  /* Petrol Accent (D-130) */
+  --accent: #24505f;
+  --accent-rgb: 36, 80, 95;
+  --accent-hover: #1d424f;
+  --accent-soft: rgba(36, 80, 95, 0.12);
+  --accent-soft-strong: rgba(36, 80, 95, 0.18);
+  --on-accent: #ffffff;
+
+  /* Activity grid 4-level ramp (L-04, D-120) */
+  --grid-0: #e5e5ea;
+  --grid-1: rgba(36, 80, 95, 0.45);
+  --grid-2: rgba(36, 80, 95, 0.72);
+  --grid-3: #24505f;
+
+  /* Surfaces */
+  --bg-grouped: #f2f2f7;
+  --bg-base: #ffffff;
+  --bg-card: #ffffff;
+  --bg-card-elevated: #ffffff;
+  --technique-bg: #edf1f2;
+  --bg-fill-secondary: rgba(120, 120, 128, 0.14);
+  --bg-fill-tertiary: rgba(118, 118, 128, 0.12);
+  --bg-fill-quaternary: rgba(116, 116, 128, 0.08);
+  --separator: rgba(60, 60, 67, 0.12);
+  --separator-strong: rgba(60, 60, 67, 0.22);
+
+  /* Liquid Glass floating controls */
+  --glass-bg: rgba(255, 255, 255, 0.76);
+  --glass-border: rgba(255, 255, 255, 0.65);
+  --glass-shadow: 0 8px 28px rgba(15, 23, 30, 0.12), 0 1px 2px rgba(15, 23, 30, 0.06);
+  --glass-accent-bg: rgba(36, 80, 95, 0.92);
+  --glass-accent-border: rgba(255, 255, 255, 0.22);
+  --glass-accent-shadow: 0 10px 26px rgba(36, 80, 95, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.24);
+  --glass-blur: blur(22px) saturate(185%);
+
+  /* Typography */
+  --text-primary: #1c1c1e;
+  --text-secondary: #636366;
+  --text-tertiary: #8e8e93;
+
+  /* Semantic */
+  --danger: #d93025;
+  --danger-soft: rgba(217, 48, 37, 0.12);
+  --success: #1f7a4c;
+
+  /* Radii */
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 20px;
+  --radius-xl: 24px;
+  --radius-pill: 9999px;
+
+  /* Safe area insets */
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+
+  /* Motion */
+  --spring: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast: 180ms;
+  --dur-med: 280ms;
+
+  /* Font stacks */
+  --font-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Display', 'Segoe UI',
+    Roboto, Helvetica, Arial, sans-serif;
+  --font-rounded: ui-rounded, 'SF Pro Rounded', -apple-system, BlinkMacSystemFont, system-ui,
+    sans-serif;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --accent: #4a95a8;
+    --accent-rgb: 74, 149, 168;
+    --accent-hover: #58a5b8;
+    --accent-soft: rgba(74, 149, 168, 0.18);
+    --accent-soft-strong: rgba(74, 149, 168, 0.28);
+    --on-accent: #ffffff;
+
+    --grid-0: #2c2c2e;
+    --grid-1: rgba(74, 149, 168, 0.45);
+    --grid-2: rgba(74, 149, 168, 0.72);
+    --grid-3: #4a95a8;
+
+    --bg-grouped: #000000;
+    --bg-base: #000000;
+    --bg-card: #1c1c1e;
+    --bg-card-elevated: #242426;
+    --technique-bg: #242a2f;
+    --bg-fill-secondary: rgba(120, 120, 128, 0.28);
+    --bg-fill-tertiary: rgba(118, 118, 128, 0.24);
+    --bg-fill-quaternary: rgba(116, 116, 128, 0.18);
+    --separator: rgba(255, 255, 255, 0.11);
+    --separator-strong: rgba(255, 255, 255, 0.2);
+
+    --glass-bg: rgba(34, 34, 38, 0.78);
+    --glass-border: rgba(255, 255, 255, 0.14);
+    --glass-shadow: 0 10px 30px rgba(0, 0, 0, 0.55), 0 1px 0 rgba(255, 255, 255, 0.08);
+    --glass-accent-bg: rgba(74, 149, 168, 0.92);
+    --glass-accent-border: rgba(255, 255, 255, 0.22);
+    --glass-accent-shadow: 0 10px 28px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+
+    --text-primary: #ffffff;
+    --text-secondary: #a1a1a6;
+    --text-tertiary: #6e6e73;
+
+    --danger: #ff453a;
+    --danger-soft: rgba(255, 69, 58, 0.16);
+    --success: #30d158;
+  }
+}
+
+/* RNF-11: Respect Reduce Transparency */
+@media (prefers-reduced-transparency: reduce) {
+  :root {
+    --glass-bg: var(--bg-card);
+    --glass-accent-bg: var(--accent);
+    --glass-blur: none;
+  }
+}
+
+/* RNF-11 / D-126: Respect Reduce Motion */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --spring: linear;
+    --dur-fast: 120ms;
+    --dur-med: 150ms;
+  }
+}
+
+/* Base Reset */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  background: var(--bg-grouped);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overscroll-behavior-y: none;
+  text-size-adjust: 100%;
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+  border: none;
+  background: none;
+  padding: 0;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+button:disabled {
+  opacity: 0.36;
+  cursor: default;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+.rounded-num {
+  font-family: var(--font-rounded);
+  font-variant-numeric: tabular-nums;
+}

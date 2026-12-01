@@ -1,0 +1,280 @@
+import React, { useEffect, useMemo, useState } from 'react'
+import {
+  LOAD_TYPE_META,
+  type PerformedExercise,
+  type SetEntry,
+  effectiveWeightStep,
+} from '../../models/types'
+import { bestForExercise, isRecordImprovement } from '../../services/bestSet'
+import {
+  formatClock,
+  formatSetShort,
+  formatSetSummary,
+} from '../../services/format'
+import { previousSetsForExercise } from '../../services/preload'
+import { orderedSets } from '../../services/workoutService'
+import { useApp } from '../../store/AppContext'
+import {
+  IconCheckCircleFill,
+  IconCircle,
+  IconPlus,
+  IconTrophy,
+} from '../../components/Icons'
+import { RepsPicker } from '../../components/RepsPicker'
+import { WeightRuler } from '../../components/WeightRuler'
+
+interface CurrentExerciseViewProps {
+  workoutId: string
+  performed: PerformedExercise
+  nextExercise: PerformedExercise | null
+  onTechnique: () => void
+  onChangeWeight: (setId: string, weightKg: number) => void
+  onChangeReps: (setId: string, reps: number) => void
+  onToggleSet: (setId: string) => void
+  onAddSet: () => void
+  onNextExercise: (next: PerformedExercise) => void
+  onFinish: () => void
+}
+
+/**
+ * D-129 · Single active exercise view: header, set list with previous values & PR badge,
+ * and editor card (WeightRuler + RepsPicker + 56px "Completar serie N" CTA).
+ */
+export const CurrentExerciseView: React.FC<CurrentExerciseViewProps> = ({
+  workoutId,
+  performed,
+  nextExercise,
+  onTechnique,
+  onChangeWeight,
+  onChangeReps,
+  onToggleSet,
+  onAddSet,
+  onNextExercise,
+  onFinish,
+}) => {
+  const { data, exerciseById } = useApp()
+  const [focusedSetId, setFocusedSetId] = useState<string | null>(null)
+
+  const exercise = performed.exerciseId ? exerciseById.get(performed.exerciseId) : undefined
+  const nextExModel = nextExercise?.exerciseId
+    ? exerciseById.get(nextExercise.exerciseId)
+    : undefined
+
+  // Reset focused set when switching to a different exercise.
+  useEffect(() => {
+    setFocusedSetId(null)
+  }, [performed.id])
+
+  const sets = useMemo(() => orderedSets(performed), [performed])
+  const loadMeta = exercise ? LOAD_TYPE_META[exercise.loadType] : LOAD_TYPE_META.machine
+  const usesWeight = loadMeta.usesWeight
+  const isPerHand = loadMeta.isPerHand
+
+  const history = useMemo(() => {
+    if (!exercise) return { previous: [], best: null }
+    return {
+      previous: previousSetsForExercise(exercise.id, data.workouts, workoutId),
+      best: bestForExercise(exercise, data.workouts, workoutId),
+    }
+  }, [exercise, data.workouts, workoutId])
+
+  const selectedSet: SetEntry | undefined = useMemo(() => {
+    if (focusedSetId) {
+      const found = sets.find((s) => s.id === focusedSetId)
+      if (found) return found
+    }
+    return sets.find((s) => !s.isCompleted)
+  }, [focusedSetId, sets])
+
+  const selectedNumber = selectedSet ? sets.findIndex((s) => s.id === selectedSet.id) + 1 : 0
+
+  const handleToggle = (setId: string) => {
+    onToggleSet(setId)
+    setFocusedSetId(null)
+  }
+
+  return (
+    <div className="stack-md">
+      {/* Header */}
+      <div className="exercise-header">
+        <button
+          type="button"
+          className="exercise-header__name"
+          aria-label={`${exercise?.name ?? 'Ejercicio'}, abrir ficha de técnica`}
+          onClick={onTechnique}
+        >
+          {exercise?.name ?? 'Ejercicio'}
+        </button>
+
+        <div className="exercise-header__meta tabular">
+          <span>
+            {sets.length === 1 ? '1 serie' : `${sets.length} series`} · Descanso{' '}
+            {formatClock(performed.restSeconds)}
+          </span>
+          <span aria-hidden="true">·</span>
+          <button type="button" className="exercise-header__tech-btn" onClick={onTechnique}>
+            Técnica
+          </button>
+        </div>
+      </div>
+
+      {/* Set List */}
+      <div className="set-list-card">
+        {sets.map((set, idx) => {
+          const prev = idx < history.previous.length ? history.previous[idx] : null
+          const isSelected = selectedSet?.id === set.id
+          const isRecord =
+            set.isCompleted &&
+            isRecordImprovement(
+              { weightKg: set.weightKg, reps: set.reps },
+              history.best,
+              usesWeight,
+            )
+
+          return (
+            <div
+              key={set.id}
+              className={`set-row ${isSelected ? 'set-row--selected' : ''}`}
+            >
+              <button
+                type="button"
+                className="set-row__select"
+                onClick={() => setFocusedSetId(set.id)}
+                aria-label={`Serie ${idx + 1}, ${formatSetSummary(
+                  { weightKg: set.weightKg, reps: set.reps },
+                  usesWeight,
+                  isPerHand,
+                )}${set.isCompleted ? ', hecha' : ''}`}
+              >
+                <span
+                  className={`set-row__badge tabular ${
+                    isSelected
+                      ? 'set-row__badge--selected'
+                      : set.isCompleted
+                        ? 'set-row__badge--done'
+                        : ''
+                  }`}
+                >
+                  {idx + 1}
+                </span>
+                <div className="set-row__info">
+                  <span className="set-row__value tabular">
+                    {formatSetSummary(
+                      { weightKg: set.weightKg, reps: set.reps },
+                      usesWeight,
+                      isPerHand,
+                    )}
+                    {isRecord && (
+                      <span className="set-row__trophy" aria-label="Récord personal">
+                        <IconTrophy size={15} />
+                      </span>
+                    )}
+                  </span>
+                  <span className="set-row__prev tabular">
+                    {prev ? `antes ${formatSetShort(prev, usesWeight)}` : 'nueva'}
+                  </span>
+                </div>
+              </button>
+
+              <button
+                type="button"
+                className={`set-row__check ${set.isCompleted ? 'set-row__check--done' : ''}`}
+                aria-label={
+                  set.isCompleted
+                    ? `Desmarcar serie ${idx + 1}`
+                    : `Marcar serie ${idx + 1} como hecha`
+                }
+                aria-pressed={set.isCompleted}
+                onClick={() => handleToggle(set.id)}
+              >
+                {set.isCompleted ? <IconCheckCircleFill size={28} /> : <IconCircle size={28} />}
+              </button>
+            </div>
+          )
+        })}
+
+        <button type="button" className="set-list__add" onClick={onAddSet}>
+          <IconPlus size={17} />
+          <span>Agregar serie</span>
+        </button>
+      </div>
+
+      {/* Editor / Completed Card */}
+      {selectedSet ? (
+        <div className="editor-card">
+          {usesWeight && exercise && (
+            <WeightRuler
+              key={`w-${selectedSet.id}`}
+              weight={selectedSet.weightKg}
+              step={effectiveWeightStep(exercise)}
+              isPerHand={isPerHand}
+              label={exercise.loadType === 'weightedBodyweight' ? 'Lastre' : 'Peso'}
+              onChange={(w) => onChangeWeight(selectedSet.id, w)}
+            />
+          )}
+
+          <div className="stack-sm">
+            <div className="editor-section-label">Repeticiones</div>
+            <RepsPicker
+              key={`r-${selectedSet.id}`}
+              reps={selectedSet.reps}
+              onChange={(r) => onChangeReps(selectedSet.id, r)}
+            />
+          </div>
+
+          {selectedSet.isCompleted ? (
+            <button
+              type="button"
+              className="btn-primary btn-primary--solid"
+              onClick={() => setFocusedSetId(null)}
+            >
+              Listo
+            </button>
+          ) : (
+            <button
+              type="button"
+              className="btn-primary btn-primary--solid"
+              onClick={() => handleToggle(selectedSet.id)}
+            >
+              Completar serie {selectedNumber}
+            </button>
+          )}
+        </div>
+      ) : sets.length === 0 ? (
+        <div className="editor-card">
+          <button
+            type="button"
+            className="btn-primary btn-primary--solid"
+            onClick={onAddSet}
+          >
+            Agregar serie
+          </button>
+        </div>
+      ) : (
+        <div className="exercise-done-card">
+          <div className="exercise-done-card__badge">
+            <IconCheckCircleFill size={22} />
+            <span>Ejercicio completo</span>
+          </div>
+          {nextExercise ? (
+            <button
+              type="button"
+              className="btn-primary btn-primary--solid"
+              onClick={() => onNextExercise(nextExercise)}
+            >
+              Siguiente: {nextExModel?.name ?? 'ejercicio'}
+            </button>
+          ) : (
+            <button
+              type="button"
+              className="btn-primary btn-primary--solid"
+              onClick={onFinish}
+            >
+              Terminar entrenamiento
+            </button>
+          )}
+        </div>
+      )}
+    </div>
+  )
+}
