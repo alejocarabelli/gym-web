@@ -19,7 +19,6 @@ import { hapticImpact, hapticSelection } from '../../services/haptics'
 import { useApp } from '../../store/AppContext'
 import { ActivityGrid } from '../../components/ActivityGrid'
 import {
-  IconArrowRightCircleFill,
   IconCheck,
   IconCheckCircleFill,
   IconEllipsis,
@@ -29,6 +28,7 @@ import {
 } from '../../components/Icons'
 import { InstallBanner } from '../../components/InstallBanner'
 import { PixelWaveOverlay, type PixelWaveOrigin } from '../../components/PixelWaveOverlay'
+import { SessionDock } from '../../components/SessionDock'
 import { ActionSheet } from '../../components/Sheet'
 
 /**
@@ -358,14 +358,6 @@ export const TodayView: React.FC = () => {
                     <h2 className="session-card__title">
                       {selectedSession.name || 'Sin nombre'}
                     </h2>
-                    {suggested?.id === selectedSession.id && (
-                      <span
-                        style={{ color: 'var(--accent)', display: 'inline-flex' }}
-                        aria-label="Toca hoy"
-                      >
-                        <IconArrowRightCircleFill size={24} />
-                      </span>
-                    )}
                   </div>
 
                   {orderedPlannedExercises(selectedSession).length === 0 ? (
@@ -392,44 +384,38 @@ export const TodayView: React.FC = () => {
                 </div>
               </section>
 
-              {(sessions.length > 1 || todaySummary !== null) && (
-                <div className="chips-scroll" role="group" aria-label="Otras sesiones">
-                  {todaySummary !== null && (
-                    <button
-                      type="button"
-                      className="chip"
-                      onClick={() => {
-                        hapticSelection()
-                        setExtraSessionCount(null)
-                      }}
-                    >
-                      Volver
-                    </button>
-                  )}
-                  {sessions
-                    .filter((s) => s.id !== selectedSession.id)
-                    .map((session) => (
-                      <button
-                        key={session.id}
-                        type="button"
-                        className="chip"
-                        onClick={(e) => {
-                          hapticSelection()
-                          const cardRect = sessionCardRef.current?.getBoundingClientRect()
-                          const ox =
-                            cardRect && cardRect.width > 0 && e.clientX > 0
-                              ? (e.clientX - cardRect.left) / cardRect.width
-                              : 0.35
-                          setSessionWave((prev) => ({
-                            key: prev.key + 1,
-                            origin: { x: ox, y: 0.96 },
-                          }))
-                          setSelectedSessionId(session.id)
-                        }}
-                      >
-                        {session.name || 'Sin nombre'}
-                      </button>
-                    ))}
+              {sessions.length > 1 && (
+                <SessionDock
+                  sessions={sessions}
+                  selectedId={selectedSession.id}
+                  suggestedId={suggested?.id}
+                  onSelect={(session, clientX) => {
+                    const cardRect = sessionCardRef.current?.getBoundingClientRect()
+                    const ox =
+                      cardRect && cardRect.width > 0 && clientX > 0
+                        ? (clientX - cardRect.left) / cardRect.width
+                        : 0.5
+                    setSessionWave((prev) => ({
+                      key: prev.key + 1,
+                      origin: { x: ox, y: 0.96 },
+                    }))
+                    setSelectedSessionId(session.id)
+                  }}
+                />
+              )}
+
+              {todaySummary !== null && (
+                <div className="today-done-footer">
+                  <button
+                    type="button"
+                    className="today-done-footer__btn"
+                    onClick={() => {
+                      hapticSelection()
+                      setExtraSessionCount(null)
+                    }}
+                  >
+                    Volver
+                  </button>
                 </div>
               )}
             </>

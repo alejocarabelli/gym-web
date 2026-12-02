@@ -463,7 +463,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ open, onClose }) => 
                 }}
               >
                 <span className="list-row__title">Actualizar aplicación</span>
-                <span className="list-row__trailing tabular">v13 · Obsidian Glass</span>
+                <span className="list-row__trailing tabular">v14 · Obsidian Glass</span>
               </button>
             </div>
           </div>

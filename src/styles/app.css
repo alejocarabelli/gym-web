@@ -895,6 +895,161 @@
   box-shadow: var(--glass-accent-shadow);
 }
 
+/* Compact Ordered Liquid Glass Session Selector Dock (Hoy) */
+.session-dock-wrap {
+  display: flex;
+  justify-content: center;
+  margin-top: -6px;
+}
+
+.session-dock {
+  max-width: 100%;
+  padding: 4px;
+  border-radius: var(--radius-pill);
+  background: var(--card-gradient);
+  border: 1px solid var(--rim-border);
+  box-shadow:
+    0 10px 28px rgba(0, 0, 0, 0.24),
+    inset 0 1px 0 var(--rim-top),
+    inset 0 -1px 0 var(--rim-bottom);
+  -webkit-backdrop-filter: var(--card-blur);
+  backdrop-filter: var(--card-blur);
+  overflow: hidden;
+}
+
+.session-dock__scroll {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  border-radius: var(--radius-pill);
+}
+
+.session-dock__scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.session-dock__scroll--fade-right {
+  -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 calc(100% - 26px), transparent 100%);
+  mask-image: linear-gradient(90deg, #000 0%, #000 calc(100% - 26px), transparent 100%);
+}
+
+.session-dock__scroll--fade-left {
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 26px, #000 100%);
+  mask-image: linear-gradient(90deg, transparent 0%, #000 26px, #000 100%);
+}
+
+.session-dock__scroll--fade-both {
+  -webkit-mask-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    #000 26px,
+    #000 calc(100% - 26px),
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    #000 26px,
+    #000 calc(100% - 26px),
+    transparent 100%
+  );
+}
+
+.session-dock__track {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  min-width: max-content;
+}
+
+.session-dock__lens {
+  position: absolute;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  border-radius: var(--radius-pill);
+  background: var(--glass-accent-bg);
+  border: 1px solid var(--glass-accent-border);
+  box-shadow:
+    0 4px 14px rgba(var(--accent-rgb), 0.34),
+    inset 0 1px 0 rgba(255, 255, 255, 0.38);
+  pointer-events: none;
+  z-index: 1;
+  will-change: transform, width;
+}
+
+.session-dock__lens--anim {
+  transition:
+    transform 340ms cubic-bezier(0.24, 1.18, 0.36, 1),
+    width 320ms cubic-bezier(0.24, 1.12, 0.36, 1),
+    box-shadow 240ms ease;
+}
+
+.session-dock__lens--gliding {
+  box-shadow:
+    0 6px 22px rgba(var(--accent-rgb), 0.52),
+    0 0 18px rgba(var(--accent-rgb), 0.32),
+    inset 0 1px 0 rgba(255, 255, 255, 0.55);
+}
+
+.session-dock__item {
+  position: relative;
+  z-index: 2;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 13px;
+  border-radius: var(--radius-pill);
+  font-size: 13px;
+  font-weight: 620;
+  letter-spacing: -0.01em;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  transition:
+    color 200ms ease,
+    transform var(--dur-fast) var(--spring);
+}
+
+.session-dock__item:active {
+  transform: scale(0.95);
+}
+
+.session-dock__item--active {
+  color: var(--on-accent);
+  font-weight: 660;
+}
+
+.session-dock__dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background: var(--accent);
+  box-shadow: 0 0 8px rgba(var(--accent-rgb), 0.7);
+  animation: dockDotBreathe 3.2s ease-in-out infinite;
+}
+
+.session-dock__dot--active {
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 0 8px rgba(255, 255, 255, 0.7);
+}
+
+@keyframes dockDotBreathe {
+  0%,
+  100% {
+    opacity: 0.6;
+    transform: scale(0.92);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.18);
+  }
+}
+
 /* Progress bar on InProgressCard */
 .progress-track {
   height: 6px;
@@ -2859,8 +3014,13 @@
   .today-done-card__ring,
   .today-done-card__medallion,
   .today-done-card__medallion::before,
-  .today-done-card__mote {
+  .today-done-card__mote,
+  .session-dock__dot {
     animation: none !important;
+  }
+
+  .session-dock__lens--anim {
+    transition: transform 140ms linear, width 140ms linear !important;
   }
 }
 
