@@ -19,7 +19,7 @@ import {
   removeExercise,
   setExerciseWeightStepOverride,
 } from '../routineService'
-import { computeStreak } from '../streak'
+import { computeDailyStreak, computeStreak } from '../streak'
 import { goalForWeekStarting, setWeeklyGoal } from '../weeklyGoals'
 import { expandWeightRange, initialWeightRange, roundWeight } from '../weightRange'
 import {
@@ -378,6 +378,33 @@ describe('L-05 · Weekly streak and goal history', () => {
     const streak = computeStreak(workouts, goals, true, today)
     // Current week unmet does not break streak; past 2 weeks both met goal 2 -> current = 2, best = 2
     expect(streak).toEqual({ current: 2, best: 2 })
+  })
+
+  it('computes daily streak (current + best), stays alive if trained yesterday, deduplicates same-day sessions', () => {
+    const wed = localDate(2026, 12, 2, 18, 0)
+    // Historical 4-day run in November
+    const novRun = [
+      makeDoneWorkout(localDate(2026, 11, 10), 'n1'),
+      makeDoneWorkout(localDate(2026, 11, 11), 'n2'),
+      makeDoneWorkout(localDate(2026, 11, 12), 'n3'),
+      makeDoneWorkout(localDate(2026, 11, 13), 'n4'),
+    ]
+    // Current 3-day run (Mon, Tue, Wed + duplicate Wed session)
+    const curRun = [
+      makeDoneWorkout(localDate(2026, 11, 30), 'c1'),
+      makeDoneWorkout(localDate(2026, 12, 1), 'c2'),
+      makeDoneWorkout(localDate(2026, 12, 2, 9, 0), 'c3a'),
+      makeDoneWorkout(localDate(2026, 12, 2, 17, 0), 'c3b'),
+    ]
+    expect(computeDailyStreak([...novRun, ...curRun], wed)).toEqual({ current: 3, best: 4 })
+
+    // Next morning (Thu before training): yesterday was active -> streak stays alive at 3
+    const thuMorning = localDate(2026, 12, 3, 8, 0)
+    expect(computeDailyStreak([...novRun, ...curRun], thuMorning)).toEqual({ current: 3, best: 4 })
+
+    // Missed Thu completely -> Fri morning resets current to 0 while keeping best = 4
+    const friMorning = localDate(2026, 12, 4, 8, 0)
+    expect(computeDailyStreak([...novRun, ...curRun], friMorning)).toEqual({ current: 0, best: 4 })
   })
 })
 

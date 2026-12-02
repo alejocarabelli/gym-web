@@ -1,11 +1,69 @@
 import type { WeeklyGoal, Workout } from '../models/types'
 import { activeDayTimestamps } from './activity'
-import { addWeeks, dayKey, startOfWeek } from './calendar'
+import { addDays, addWeeks, dayKey, startOfDay, startOfWeek } from './calendar'
 import { goalForWeekStarting } from './weeklyGoals'
 
 export interface StreakResult {
   current: number
   best: number
+}
+
+/**
+ * Daily streak calculation (consecutive local calendar days with >= 1 finished workout & completed sets).
+ * - If today is already active, counts backwards from today.
+ * - If today is not active yet, counts backwards from yesterday so the streak stays alive all day.
+ * - `best` scans all chronological active days using DST-safe `addDays` + `dayKey`.
+ */
+export function computeDailyStreak(
+  workouts: Workout[],
+  today: number = Date.now(),
+): StreakResult {
+  const activeDays = activeDayTimestamps(workouts)
+  if (activeDays.length === 0) return { current: 0, best: 0 }
+
+  const todayStart = startOfDay(today)
+  const activeSet = new Set<string>()
+  const sortedDays: number[] = []
+
+  for (const ts of activeDays) {
+    const key = dayKey(ts)
+    if (!activeSet.has(key)) {
+      activeSet.add(key)
+      sortedDays.push(ts)
+    }
+  }
+  sortedDays.sort((a, b) => a - b)
+
+  // Current streak: start at today if active, else yesterday if active.
+  let current = 0
+  const todayKey = dayKey(todayStart)
+  const yesterday = addDays(todayStart, -1)
+  let cursor = activeSet.has(todayKey)
+    ? todayStart
+    : activeSet.has(dayKey(yesterday))
+      ? yesterday
+      : null
+
+  while (cursor !== null && activeSet.has(dayKey(cursor))) {
+    current += 1
+    cursor = addDays(cursor, -1)
+  }
+
+  // Best streak ever across all active days.
+  let best = 0
+  let run = 0
+  let prevDay: number | null = null
+  for (const day of sortedDays) {
+    if (prevDay !== null && dayKey(addDays(prevDay, 1)) === dayKey(day)) {
+      run += 1
+    } else {
+      run = 1
+    }
+    if (run > best) best = run
+    prevDay = day
+  }
+
+  return { current, best: Math.max(best, current) }
 }
 
 /**

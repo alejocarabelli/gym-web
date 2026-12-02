@@ -1,12 +1,13 @@
 import React, { useMemo, useState } from 'react'
 import { buildWeeksFromStart, countedWorkouts, setsPerDay } from '../../services/activity'
 import { formatDay } from '../../services/format'
-import { computeStreak } from '../../services/streak'
+import { computeDailyStreak, computeStreak } from '../../services/streak'
 import { completedSetsOfWorkout } from '../../services/workoutService'
 import { useApp } from '../../store/AppContext'
 import { ActivityGrid } from '../../components/ActivityGrid'
 import {
   IconChevronRight,
+  IconFlame,
   IconGear,
   IconPencil,
   IconPlus,
@@ -21,7 +22,7 @@ type ProgressRoute =
   | { screen: 'workout'; workoutId: string; editOnOpen?: boolean }
   | { screen: 'exercise'; exerciseId: string; fromWorkoutId: string }
 
-/** RF-24, RF-25, RF-26, RF-36, D-123 · Progress tab with 26-week grid, streaks, and workout history. */
+/** RF-24, RF-25, RF-26, RF-36, D-123 · Progress tab with 26-week grid, daily & weekly streaks, and workout history. */
 export const ProgressView: React.FC = () => {
   const { data } = useApp()
   const [route, setRoute] = useState<ProgressRoute>({ screen: 'home' })
@@ -42,6 +43,10 @@ export const ProgressView: React.FC = () => {
     [now, weekStartsOnMonday, data.workouts],
   )
   const setsMap = useMemo(() => setsPerDay(data.workouts), [data.workouts])
+  const dailyStreak = useMemo(
+    () => computeDailyStreak(data.workouts, now),
+    [data.workouts, now],
+  )
   const streak = useMemo(
     () => computeStreak(data.workouts, data.weeklyGoals, weekStartsOnMonday, now),
     [data.workouts, data.weeklyGoals, weekStartsOnMonday, now],
@@ -114,32 +119,48 @@ export const ProgressView: React.FC = () => {
               now={now}
             />
 
-            <div
-              style={{
-                display: 'flex',
-                alignItems: 'stretch',
-                borderTop: '1px solid var(--separator)',
-                paddingTop: 12,
-              }}
-            >
-              <div className="stat-box" style={{ flex: 1 }}>
-                <span className="stat-box__val stat-box__val--lg rounded-num">
-                  {streak.current}
-                </span>
-                <span className="stat-box__sub">
-                  {streak.current === 1 ? 'semana' : 'semanas'}
-                </span>
-                <span className="stat-box__label">Racha actual</span>
+            <div className="streak-grid">
+              <div className="streak-grid__row">
+                <div className="stat-box" style={{ flex: 1 }}>
+                  <span className="stat-box__val stat-box__val--lg rounded-num streak-val">
+                    {dailyStreak.current > 0 && (
+                      <IconFlame size={20} className="streak-val__icon" />
+                    )}
+                    {dailyStreak.current}
+                  </span>
+                  <span className="stat-box__sub">
+                    {dailyStreak.current === 1 ? 'día' : 'días'}
+                  </span>
+                  <span className="stat-box__label">Racha de días</span>
+                </div>
+                <div className="stat-divider" />
+                <div className="stat-box" style={{ flex: 1 }}>
+                  <span className="stat-box__val stat-box__val--lg rounded-num">
+                    {dailyStreak.best}
+                  </span>
+                  <span className="stat-box__sub">
+                    {dailyStreak.best === 1 ? 'día' : 'días'}
+                  </span>
+                  <span className="stat-box__label">Mejor de días</span>
+                </div>
               </div>
-              <div className="stat-divider" />
-              <div className="stat-box" style={{ flex: 1 }}>
-                <span className="stat-box__val stat-box__val--lg rounded-num">
-                  {streak.best}
-                </span>
-                <span className="stat-box__sub">
-                  {streak.best === 1 ? 'semana' : 'semanas'}
-                </span>
-                <span className="stat-box__label">Mejor racha</span>
+
+              <div className="streak-grid__row streak-grid__row--secondary">
+                <div className="stat-box" style={{ flex: 1 }}>
+                  <span className="stat-box__val rounded-num">{streak.current}</span>
+                  <span className="stat-box__sub">
+                    {streak.current === 1 ? 'semana' : 'semanas'}
+                  </span>
+                  <span className="stat-box__label">Racha semanal</span>
+                </div>
+                <div className="stat-divider" />
+                <div className="stat-box" style={{ flex: 1 }}>
+                  <span className="stat-box__val rounded-num">{streak.best}</span>
+                  <span className="stat-box__sub">
+                    {streak.best === 1 ? 'semana' : 'semanas'}
+                  </span>
+                  <span className="stat-box__label">Mejor semanal</span>
+                </div>
               </div>
             </div>
           </div>

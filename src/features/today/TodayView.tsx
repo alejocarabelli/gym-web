@@ -15,6 +15,7 @@ import {
   startSessionWorkout,
 } from '../../services/workoutService'
 import { makeWorkoutSummary } from '../../services/workoutSummary'
+import { computeDailyStreak } from '../../services/streak'
 import { hapticImpact, hapticSelection } from '../../services/haptics'
 import { useApp } from '../../store/AppContext'
 import { ActivityGrid } from '../../components/ActivityGrid'
@@ -22,6 +23,7 @@ import {
   IconCheck,
   IconCheckCircleFill,
   IconEllipsis,
+  IconFlame,
   IconPlus,
   IconRoutines,
   IconStopwatch,
@@ -158,6 +160,10 @@ export const TodayView: React.FC = () => {
       ),
     [now, data.weeklyGoals, weekStartsOnMonday],
   )
+  const dailyStreak = useMemo(
+    () => computeDailyStreak(data.workouts, now),
+    [data.workouts, now],
+  )
 
   const handleStartSession = () => {
     if (!selectedSession) return
@@ -220,13 +226,22 @@ export const TodayView: React.FC = () => {
         <InstallBanner />
 
         <div className="stack-lg">
-          {/* Week header: ratio + 12-week compact grid (D-120) */}
+          {/* Week header: ratio + daily streak badge + 12-week compact grid (D-120) */}
           <section className="card card--compact week-header" aria-label="Resumen semanal">
             <div className="week-progress">
               <div className="week-progress__ratio rounded-num">
                 {weekDone} <span>de {weekGoal}</span>
               </div>
               <span className="week-progress__label">esta semana</span>
+              {dailyStreak.current > 0 && (
+                <span
+                  className="week-streak-pill tabular"
+                  aria-label={`Racha de ${dailyStreak.current} ${dailyStreak.current === 1 ? 'día' : 'días'}`}
+                >
+                  <IconFlame size={12} />
+                  {dailyStreak.current} {dailyStreak.current === 1 ? 'día' : 'días'}
+                </span>
+              )}
             </div>
             <ActivityGrid weeks={weeks} setsMap={setsMap} cellSize={12} spacing={3} now={now} />
           </section>
