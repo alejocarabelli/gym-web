@@ -5,6 +5,7 @@ import { setWeeklyGoal } from '../../services/weeklyGoals'
 import { useApp } from '../../store/AppContext'
 import { IconMinus, IconPlus } from '../../components/Icons'
 import { InstallBanner } from '../../components/InstallBanner'
+import { NumericText } from '../../components/NumericText'
 
 /** RF-02 · Single-screen onboarding: weekly goal (1-7) and "Empezar". */
 export const OnboardingView: React.FC = () => {
@@ -44,7 +45,11 @@ export const OnboardingView: React.FC = () => {
           </button>
 
           <div className="onboarding__value">
-            <span className="onboarding__number rounded-num">{days}</span>
+            <NumericText
+              text={String(days)}
+              value={days}
+              className="onboarding__number rounded-num"
+            />
             <span className="onboarding__unit">{days === 1 ? 'día' : 'días'}</span>
           </div>
 

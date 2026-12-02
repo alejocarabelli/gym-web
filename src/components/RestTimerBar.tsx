@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { formatClock, formatSpokenDuration } from '../services/format'
+import { NumericText } from './NumericText'
 
 interface RestTimerBarProps {
   endsAt: number
@@ -62,12 +63,12 @@ export const RestTimerBar: React.FC<RestTimerBarProps> = ({
           −15
         </button>
 
-        <span
+        <NumericText
+          text={formatClock(remaining)}
+          value={remaining}
           className="rest-timer__clock rounded-num"
-          aria-label={`Descanso, ${formatSpokenDuration(remaining)}`}
-        >
-          {formatClock(remaining)}
-        </span>
+          ariaLabel={`Descanso, ${formatSpokenDuration(remaining)}`}
+        />
 
         <button
           type="button"

@@ -1,8 +1,9 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { hapticSelection } from '../services/haptics'
 import { formatWeight, formatWeightSpoken } from '../services/format'
 import { cleanWeight, roundWeight, rulerExtent } from '../services/weightRange'
 import { IconMinus, IconPlus } from './Icons'
+import { NumericText } from './NumericText'
 import { PromptModal } from './Sheet'
 import { useRepeatPress } from './ValueStepper'
 
@@ -17,8 +18,10 @@ interface WeightRulerProps {
 const TICK_WIDTH = 16
 
 /**
- * D-129 / RF-14 · Horizontal inertia weight ruler with centered value, − / + buttons,
- * wheel-perspective tick scaling, auto-expanding upper extent, and tap-to-type input.
+ * D-129 / RF-14 · Horizontal inertia weight ruler with centered rolling NumericText value,
+ * − / + hold-to-repeat buttons, pixel-by-pixel continuous 120fps wheel perspective
+ * (matching SwiftUI `.scrollTransition(.interactive)`), auto-expanding upper extent,
+ * and tap-to-type input.
  */
 export const WeightRuler: React.FC<WeightRulerProps> = ({
   weight,
@@ -33,10 +36,12 @@ export const WeightRuler: React.FC<WeightRulerProps> = ({
   const [viewportWidth, setViewportWidth] = useState(320)
 
   const scrollRef = useRef<HTMLDivElement | null>(null)
+  const trackRef = useRef<HTMLDivElement | null>(null)
   const isProgrammaticRef = useRef(false)
   const progTimerRef = useRef<number | null>(null)
   const lastEmittedWeightRef = useRef<number | null>(null)
   const lastWeightRef = useRef(weight)
+  const lastVisualWindowRef = useRef<{ start: number; end: number }>({ start: 0, end: -1 })
 
   useEffect(() => {
     lastWeightRef.current = weight
@@ -46,7 +51,6 @@ export const WeightRuler: React.FC<WeightRulerProps> = ({
   const tickCount = Math.round(upper / safeStep)
   const labelEvery = Math.max(1, Math.round((safeStep >= 5 ? 10 : 5) / safeStep))
   const indexOf = useCallback((w: number) => Math.max(0, Math.round(w / safeStep)), [safeStep])
-  const activeTickIndex = indexOf(weight)
 
   // Measure viewport width so padding centers tick 0 and tick N accurately under the needle.
   useEffect(() => {
@@ -62,23 +66,76 @@ export const WeightRuler: React.FC<WeightRulerProps> = ({
   }, [])
 
   const sidePad = Math.max(0, viewportWidth / 2 - TICK_WIDTH / 2)
+  const halfVisibleTicks = Math.max(6, viewportWidth / (2 * TICK_WIDTH))
 
-  const scrollToTick = useCallback((idx: number, smooth: boolean) => {
-    const el = scrollRef.current
-    if (!el) return
-    const targetLeft = idx * TICK_WIDTH
-    if (Math.abs(el.scrollLeft - targetLeft) < 1) return
+  /**
+   * Drives continuous pixel-by-pixel wheel perspective directly on the ~28 visible ticks
+   * (zero React re-renders per scroll frame, matching SwiftUI's `scaleEffect(1 - phase * 0.4)`
+   * anchored at top and `opacity(1 - phase * 0.6)`).
+   */
+  const applyWheelVisuals = useCallback(
+    (scrollLeft: number) => {
+      const track = trackRef.current
+      if (!track) return
+      const children = track.children
+      const total = children.length
+      if (total === 0) return
 
-    isProgrammaticRef.current = true
-    if (progTimerRef.current !== null) window.clearTimeout(progTimerRef.current)
-    el.scrollTo({ left: targetLeft, behavior: smooth ? 'smooth' : 'auto' })
-    progTimerRef.current = window.setTimeout(
-      () => {
-        isProgrammaticRef.current = false
-      },
-      smooth ? 320 : 60,
-    )
-  }, [])
+      const floatIdx = scrollLeft / TICK_WIDTH
+      const radius = halfVisibleTicks + 3
+      const nextStart = Math.max(0, Math.floor(floatIdx - radius))
+      const nextEnd = Math.min(total - 1, Math.ceil(floatIdx + radius))
+
+      // Also clamp any ticks that just scrolled outside the previous visible window
+      const prev = lastVisualWindowRef.current
+      const loopStart = prev.end >= prev.start ? Math.min(prev.start, nextStart) : nextStart
+      const loopEnd = prev.end >= prev.start ? Math.max(prev.end, nextEnd) : nextEnd
+      const safeEnd = Math.min(total - 1, loopEnd)
+
+      for (let i = loopStart; i <= safeEnd; i++) {
+        const tickEl = children[i] as HTMLElement | undefined
+        if (!tickEl) continue
+        const distNorm = Math.min(1, Math.abs(i - floatIdx) / halfVisibleTicks)
+        const opacity = 1 - distNorm * 0.6
+        const scaleY = 1 - distNorm * 0.4
+        tickEl.style.opacity = opacity.toFixed(3)
+        const barEl = tickEl.firstElementChild as HTMLElement | null
+        if (barEl) {
+          barEl.style.transform = `scaleY(${scaleY.toFixed(3)})`
+        }
+      }
+
+      lastVisualWindowRef.current = { start: nextStart, end: nextEnd }
+    },
+    [halfVisibleTicks],
+  )
+
+  const scrollToTick = useCallback(
+    (idx: number, smooth: boolean) => {
+      const el = scrollRef.current
+      if (!el) return
+      const targetLeft = idx * TICK_WIDTH
+      if (Math.abs(el.scrollLeft - targetLeft) < 1) {
+        applyWheelVisuals(el.scrollLeft)
+        return
+      }
+
+      isProgrammaticRef.current = true
+      if (progTimerRef.current !== null) window.clearTimeout(progTimerRef.current)
+      el.scrollTo({ left: targetLeft, behavior: smooth ? 'smooth' : 'auto' })
+      if (!smooth) {
+        applyWheelVisuals(targetLeft)
+      }
+      progTimerRef.current = window.setTimeout(
+        () => {
+          isProgrammaticRef.current = false
+          if (scrollRef.current) applyWheelVisuals(scrollRef.current.scrollLeft)
+        },
+        smooth ? 320 : 60,
+      )
+    },
+    [applyWheelVisuals],
+  )
 
   // Position immediately on mount or layout resize without fighting user scroll.
   const prevViewportRef = useRef(viewportWidth)
@@ -98,6 +155,14 @@ export const WeightRuler: React.FC<WeightRulerProps> = ({
     mountedRef.current = true
   }, [weight, indexOf, scrollToTick, viewportWidth])
 
+  // Ensure initial & newly expanded ticks always have exact perspective before paint.
+  useLayoutEffect(() => {
+    const el = scrollRef.current
+    if (!el) return
+    lastVisualWindowRef.current = { start: 0, end: -1 }
+    applyWheelVisuals(el.scrollLeft)
+  }, [applyWheelVisuals, tickCount, viewportWidth])
+
   useEffect(() => {
     return () => {
       if (progTimerRef.current !== null) window.clearTimeout(progTimerRef.current)
@@ -105,9 +170,13 @@ export const WeightRuler: React.FC<WeightRulerProps> = ({
   }, [])
 
   const handleScroll = useCallback(() => {
-    if (isProgrammaticRef.current) return
     const el = scrollRef.current
     if (!el) return
+
+    // Always update pixel-by-pixel wheel curve (including during smooth +/- scroll!)
+    applyWheelVisuals(el.scrollLeft)
+
+    if (isProgrammaticRef.current) return
     const idx = Math.max(0, Math.min(tickCount, Math.round(el.scrollLeft / TICK_WIDTH)))
     if (idx !== indexOf(lastWeightRef.current)) {
       const nextWeight = cleanWeight(idx * safeStep)
@@ -118,7 +187,7 @@ export const WeightRuler: React.FC<WeightRulerProps> = ({
     if (idx > tickCount - 20) {
       setExtraUpper((prev) => cleanWeight(Math.max(prev, upper) + Math.max(50, upper / 2)))
     }
-  }, [indexOf, onChange, safeStep, tickCount, upper])
+  }, [applyWheelVisuals, indexOf, onChange, safeStep, tickCount, upper])
 
   const stepDown = useCallback(() => {
     hapticSelection()
@@ -151,8 +220,6 @@ export const WeightRuler: React.FC<WeightRulerProps> = ({
     onChange(roundWeight(parsed, safeStep))
   }
 
-  const halfVisibleTicks = Math.max(6, viewportWidth / (2 * TICK_WIDTH))
-
   return (
     <div
       className="weight-ruler"
@@ -182,7 +249,11 @@ export const WeightRuler: React.FC<WeightRulerProps> = ({
             setTypingOpen(true)
           }}
         >
-          <span className="weight-ruler__number rounded-num">{formatWeight(weight)}</span>
+          <NumericText
+            text={formatWeight(weight)}
+            value={weight}
+            className="weight-ruler__number rounded-num"
+          />
           <span className="weight-ruler__unit">{isPerHand ? 'kg c/u' : 'kg'}</span>
         </button>
 
@@ -200,23 +271,16 @@ export const WeightRuler: React.FC<WeightRulerProps> = ({
         <div className="weight-ruler__needle" aria-hidden="true" />
         <div ref={scrollRef} className="weight-ruler__scroll" onScroll={handleScroll}>
           <div
+            ref={trackRef}
             className="weight-ruler__track"
             style={{ paddingLeft: `${sidePad}px`, paddingRight: `${sidePad}px` }}
           >
             {ticks.map((i) => {
               const isMajor = i % labelEvery === 0
-              const distNorm = Math.min(1, Math.abs(i - activeTickIndex) / halfVisibleTicks)
-              const barScaleY = 1 - distNorm * 0.38
-              const tickOpacity = 1 - distNorm * 0.55
               return (
-                <div
-                  key={i}
-                  className="weight-ruler__tick"
-                  style={{ opacity: tickOpacity }}
-                >
+                <div key={i} className="weight-ruler__tick">
                   <div
                     className={`weight-ruler__bar ${isMajor ? 'weight-ruler__bar--major' : ''}`}
-                    style={{ transform: `scaleY(${barScaleY.toFixed(3)})` }}
                   />
                   {isMajor && (
                     <span className="weight-ruler__tick-label tabular">
