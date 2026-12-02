@@ -52,7 +52,8 @@
 }
 
 .nav-bar--large {
-  min-height: calc(46px + var(--safe-top));
+  min-height: calc(40px + var(--safe-top));
+  padding-top: calc(4px + var(--safe-top));
   padding-bottom: 0;
 }
 

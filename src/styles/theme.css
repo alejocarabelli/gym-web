@@ -20,14 +20,15 @@
   --grid-2: rgba(36, 80, 95, 0.72);
   --grid-3: #24505f;
 
-  /* Studio Ambient Canvas */
+  /* Studio Ambient Canvas — starts seamlessly from #e8ecf0 (theme-color) at top edge */
   --bg-grouped: #e8ecf0;
   --bg-base: #eef1f4;
   --ambient-canvas:
-    radial-gradient(120% 75% at 12% 6%, rgba(255, 255, 255, 0.95) 0%, rgba(255, 255, 255, 0) 56%),
-    radial-gradient(95% 68% at 88% 18%, rgba(36, 80, 95, 0.14) 0%, rgba(36, 80, 95, 0) 60%),
+    linear-gradient(180deg, #e8ecf0 0%, rgba(232, 236, 240, 0.72) 5%, rgba(232, 236, 240, 0) 18%),
+    radial-gradient(115% 65% at 16% 24%, rgba(255, 255, 255, 0.85) 0%, rgba(255, 255, 255, 0) 56%),
+    radial-gradient(95% 64% at 88% 28%, rgba(36, 80, 95, 0.13) 0%, rgba(36, 80, 95, 0) 60%),
     radial-gradient(100% 70% at 22% 84%, rgba(36, 80, 95, 0.1) 0%, rgba(36, 80, 95, 0) 58%),
-    linear-gradient(148deg, #f3f5f7 0%, #e4e8ec 48%, #dce2e7 100%);
+    linear-gradient(180deg, #e8ecf0 0%, #e6eaee 46%, #dce2e7 100%);
 
   /* Frosted Liquid Glass Surfaces */
   --bg-card: rgba(255, 255, 255, 0.66);
@@ -146,15 +147,16 @@
     --grid-2: rgba(86, 168, 188, 0.72);
     --grid-3: #56a8bc;
 
-    /* Studio Obsidian Ambient Canvas (inspired by dark Liquid Glass refs) */
+    /* Studio Obsidian Ambient Canvas — starts seamlessly from #07090b (theme-color) at top edge */
     --bg-grouped: #07090b;
     --bg-base: #07090b;
     --ambient-canvas:
-      radial-gradient(115% 65% at 14% 4%, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0) 50%),
-      radial-gradient(95% 62% at 88% 20%, rgba(74, 149, 168, 0.22) 0%, rgba(74, 149, 168, 0) 58%),
+      linear-gradient(180deg, #07090b 0%, rgba(7, 9, 11, 0.78) 5%, rgba(7, 9, 11, 0) 20%),
+      radial-gradient(110% 60% at 16% 24%, rgba(255, 255, 255, 0.085) 0%, rgba(255, 255, 255, 0) 52%),
+      radial-gradient(95% 60% at 88% 28%, rgba(74, 149, 168, 0.2) 0%, rgba(74, 149, 168, 0) 58%),
       radial-gradient(105% 70% at 18% 82%, rgba(74, 149, 168, 0.16) 0%, rgba(74, 149, 168, 0) 56%),
       radial-gradient(90% 60% at 85% 92%, rgba(255, 255, 255, 0.07) 0%, rgba(255, 255, 255, 0) 52%),
-      linear-gradient(160deg, #0b0e12 0%, #07090b 52%, #0a0e12 100%);
+      linear-gradient(180deg, #07090b 0%, #07090b 54%, #0a0e12 100%);
 
     /* Frosted Dark Liquid Glass Surfaces */
     --bg-card: rgba(34, 38, 44, 0.56);
