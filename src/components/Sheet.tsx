@@ -218,7 +218,7 @@ export const PromptModal: React.FC<PromptModalProps> = ({
           <button type="button" className="modal-dialog__btn" onClick={onCancel}>
             Cancelar
           </button>
-          <button type="submit" className="modal-dialog__btn">
+          <button type="button" className="modal-dialog__btn" onClick={() => onConfirm(value)}>
             {confirmLabel}
           </button>
         </div>

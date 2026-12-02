@@ -160,8 +160,11 @@ export const GlassTabBar: React.FC<GlassTabBarProps> = ({
               role="tab"
               aria-selected={active}
               className={`tab-item ${active ? 'tab-item--active' : ''}`}
-              onClick={() => {
-                if (movedRef.current) return
+              onClick={(e) => {
+                if (movedRef.current) {
+                  e.preventDefault()
+                  return
+                }
                 selectIndex(idx)
               }}
             >

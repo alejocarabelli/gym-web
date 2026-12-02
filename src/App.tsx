@@ -1,4 +1,4 @@
-import React, { useRef } from 'react'
+import React, { useEffect, useRef } from 'react'
 import { GlassTabBar, type TabDefinition } from './components/GlassTabBar'
 import { IconDumbbell, IconGrid, IconRoutines } from './components/Icons'
 import { ProgressView } from './features/progress/ProgressView'
@@ -6,6 +6,7 @@ import { RoutinesView } from './features/routines/RoutinesView'
 import { OnboardingView } from './features/today/OnboardingView'
 import { TodayView } from './features/today/TodayView'
 import { WorkoutView } from './features/workout/WorkoutView'
+import { initIOSHaptics } from './services/haptics'
 import { AppProvider, type AppTab, useApp } from './store/AppContext'
 
 const TAB_ORDER: Record<AppTab, number> = {
@@ -68,6 +69,7 @@ const RootShell: React.FC = () => {
 }
 
 export default function App() {
+  useEffect(() => initIOSHaptics(), [])
   return (
     <AppProvider>
       <RootShell />

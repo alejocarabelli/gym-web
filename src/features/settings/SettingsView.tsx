@@ -402,6 +402,18 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ open, onClose }) => 
               <button
                 type="button"
                 className="list-row list-row--interactive"
+                onClick={() => {
+                  hapticSelection()
+                  showToast('Vibración enviada · Activá "Hápticos del sistema" en iPhone si no la sentiste')
+                }}
+              >
+                <span className="list-row__title">Probar vibración</span>
+                <span className="list-row__trailing">Tocar</span>
+              </button>
+
+              <button
+                type="button"
+                className="list-row list-row--interactive"
                 onClick={async () => {
                   hapticSelection()
                   try {
@@ -420,7 +432,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ open, onClose }) => 
                 }}
               >
                 <span className="list-row__title">Actualizar aplicación</span>
-                <span className="list-row__trailing tabular">v4 · Liquid Glass</span>
+                <span className="list-row__trailing tabular">v5 · Liquid Glass</span>
               </button>
             </div>
           </div>

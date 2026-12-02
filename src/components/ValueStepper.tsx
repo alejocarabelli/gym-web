@@ -11,6 +11,8 @@ export function useRepeatPress(callback: () => void, disabled: boolean) {
 
   const timeoutRef = useRef<number | null>(null)
   const intervalRef = useRef<number | null>(null)
+  const suppressNextClickRef = useRef(false)
+  const resetSuppressTimerRef = useRef<number | null>(null)
 
   const stop = useCallback(() => {
     if (timeoutRef.current !== null) {
@@ -23,12 +25,35 @@ export function useRepeatPress(callback: () => void, disabled: boolean) {
     }
   }, [])
 
-  useEffect(() => stop, [stop])
+  const scheduleSuppressReset = useCallback(() => {
+    if (resetSuppressTimerRef.current !== null) {
+      window.clearTimeout(resetSuppressTimerRef.current)
+    }
+    resetSuppressTimerRef.current = window.setTimeout(() => {
+      suppressNextClickRef.current = false
+      resetSuppressTimerRef.current = null
+    }, 60)
+  }, [])
+
+  useEffect(() => {
+    return () => {
+      stop()
+      if (resetSuppressTimerRef.current !== null) {
+        window.clearTimeout(resetSuppressTimerRef.current)
+      }
+    }
+  }, [stop])
 
   const onPointerDown = useCallback(
     (e: React.PointerEvent) => {
       if (disabled || e.button !== 0) return
-      e.preventDefault()
+      // Avoid e.preventDefault() so iOS Safari still delivers the trusted click to the
+      // haptic <label> switch overlay on pointerup; CSS user-select/touch-action prevents selection.
+      suppressNextClickRef.current = true
+      if (resetSuppressTimerRef.current !== null) {
+        window.clearTimeout(resetSuppressTimerRef.current)
+        resetSuppressTimerRef.current = null
+      }
       cbRef.current()
       stop()
       timeoutRef.current = window.setTimeout(() => {
@@ -40,17 +65,32 @@ export function useRepeatPress(callback: () => void, disabled: boolean) {
     [disabled, stop],
   )
 
+  const handleRelease = useCallback(() => {
+    stop()
+    if (suppressNextClickRef.current) {
+      scheduleSuppressReset()
+    }
+  }, [scheduleSuppressReset, stop])
+
+  const onClick = useCallback(() => {
+    if (disabled) return
+    if (suppressNextClickRef.current) {
+      suppressNextClickRef.current = false
+      if (resetSuppressTimerRef.current !== null) {
+        window.clearTimeout(resetSuppressTimerRef.current)
+        resetSuppressTimerRef.current = null
+      }
+      return
+    }
+    cbRef.current()
+  }, [disabled])
+
   return {
     onPointerDown,
-    onPointerUp: stop,
-    onPointerLeave: stop,
-    onPointerCancel: stop,
-    onKeyDown: (e: React.KeyboardEvent) => {
-      if (!disabled && (e.key === 'Enter' || e.key === ' ')) {
-        e.preventDefault()
-        cbRef.current()
-      }
-    },
+    onPointerUp: handleRelease,
+    onPointerLeave: handleRelease,
+    onPointerCancel: handleRelease,
+    onClick,
   }
 }
 
