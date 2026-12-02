@@ -58,9 +58,12 @@ export const RepsPicker: React.FC<RepsPickerProps> = ({
       el.scrollTo({ left: targetLeft, behavior: smooth ? 'smooth' : 'auto' })
       progTimerRef.current = window.setTimeout(
         () => {
+          if (scrollRef.current && Math.abs(scrollRef.current.scrollLeft - targetLeft) > 2) {
+            scrollRef.current.scrollLeft = targetLeft
+          }
           isProgrammaticRef.current = false
         },
-        smooth ? 260 : 60,
+        smooth ? 280 : 60,
       )
     },
     [cellWidth, min],

@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react'
+import React, { useEffect, useMemo, useRef, useState } from 'react'
 import type { Exercise, PerformedExercise } from '../../models/types'
 import { playRestFinishedFeedback, unlockAudio } from '../../services/audioFeedback'
 import { hapticImpact, hapticSelection, hapticSuccess } from '../../services/haptics'
@@ -44,6 +44,7 @@ export const WorkoutView: React.FC<WorkoutViewProps> = ({ workoutId }) => {
   const { data, commit, exerciseById, setPresentedWorkoutId } = useApp()
 
   const workout = data.workouts.find((w) => w.id === workoutId)
+  const workoutScrollRef = useRef<HTMLDivElement | null>(null)
 
   const [manualFocusId, setManualFocusId] = useState<string | null>(null)
   const [now, setNow] = useState(() => Date.now())
@@ -79,6 +80,19 @@ export const WorkoutView: React.FC<WorkoutViewProps> = ({ workoutId }) => {
     }
     return exercises.find((e) => e.sets.some((s) => !s.isCompleted)) ?? exercises[0]
   }, [exercises, manualFocusId])
+
+  const hasRest = Boolean(workout && workout.restEndsAt !== null && workout.restEndsAt > now)
+
+  // Match WorkoutView.swift: when rest timer shrinks the viewport, keep the primary CTA visible.
+  useEffect(() => {
+    if (!hasRest) return
+    const timer = window.setTimeout(() => {
+      const el = workoutScrollRef.current
+      if (!el) return
+      el.scrollTo({ top: el.scrollHeight, behavior: 'smooth' })
+    }, 120)
+    return () => window.clearTimeout(timer)
+  }, [hasRest, currentExercise?.id])
 
   if (finishedSummary) {
     return (
@@ -182,7 +196,10 @@ export const WorkoutView: React.FC<WorkoutViewProps> = ({ workoutId }) => {
       </header>
 
       {/* Main Content */}
-      <div className="workout-scroll">
+      <div
+        ref={workoutScrollRef}
+        className={`workout-scroll ${hasRest ? 'workout-scroll--with-rest' : ''}`}
+      >
         <div className="workout-session-header">
           <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
             {workout.sessionName}
