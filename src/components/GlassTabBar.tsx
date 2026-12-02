@@ -125,7 +125,7 @@ export const GlassTabBar: React.FC<GlassTabBarProps> = ({
   const isDragging = dragRatio !== null
   const currentSlot = isDragging ? dragRatio : activeIndex
   const lensTransform = `translate3d(${currentSlot * 100}%, 0, 0)${
-    isDragging ? ' scale(1.06, 1.05)' : morphing ? ' scaleX(1.09) scaleY(0.93)' : ''
+    isDragging ? ' scale(1.04, 1.03)' : morphing ? ' scaleX(1.04) scaleY(0.97)' : ''
   }`
 
   return (
