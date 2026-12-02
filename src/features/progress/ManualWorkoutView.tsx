@@ -1,5 +1,11 @@
 import React, { useMemo, useState } from 'react'
-import { addDays, parseLocalDateInput, toLocalDateInput } from '../../services/calendar'
+import {
+  addDays,
+  isValidLocalDateInput,
+  parseLocalDateInput,
+  toLocalDateInput,
+} from '../../services/calendar'
+import { formatDayWithWeekday } from '../../services/format'
 import { createManualWorkout } from '../../services/historyService'
 import { orderedSessions } from '../../services/routineService'
 import { useApp } from '../../store/AppContext'
@@ -11,14 +17,12 @@ interface ManualWorkoutViewProps {
   onCreate: (workoutId: string) => void
 }
 
-/** RF-36 / D-121 · Log a workout on a past date, preloaded and ready to edit. */
-export const ManualWorkoutView: React.FC<ManualWorkoutViewProps> = ({
-  open,
+const ManualWorkoutSheet: React.FC<Omit<ManualWorkoutViewProps, 'open'>> = ({
   onClose,
   onCreate,
 }) => {
   const { data, commit } = useApp()
-  const todayStr = toLocalDateInput(Date.now())
+  const [todayStr] = useState(() => toLocalDateInput(Date.now()))
   const [dateStr, setDateStr] = useState(() => toLocalDateInput(addDays(Date.now(), -1)))
   const [sessionId, setSessionId] = useState<string>('')
 
@@ -31,9 +35,14 @@ export const ManualWorkoutView: React.FC<ManualWorkoutViewProps> = ({
     [activeRoutine],
   )
 
+  const selectedDateMs = isValidLocalDateInput(dateStr)
+    ? parseLocalDateInput(dateStr)
+    : parseLocalDateInput(todayStr)
+
   const handleCreate = () => {
     const selectedSession = sessions.find((s) => s.id === sessionId) ?? null
-    const dateMs = parseLocalDateInput(dateStr || todayStr)
+    const safeStr = isValidLocalDateInput(dateStr) ? dateStr : todayStr
+    const dateMs = parseLocalDateInput(safeStr > todayStr ? todayStr : safeStr)
     let createdId = ''
     commit((prev) => {
       const res = createManualWorkout(prev, dateMs, selectedSession)
@@ -46,7 +55,7 @@ export const ManualWorkoutView: React.FC<ManualWorkoutViewProps> = ({
 
   return (
     <Sheet
-      open={open}
+      open
       onClose={onClose}
       title="Otro día"
       leftAction={
@@ -62,19 +71,19 @@ export const ManualWorkoutView: React.FC<ManualWorkoutViewProps> = ({
     >
       <div className="list-group">
         <label className="list-row">
-          <span className="list-row__title">Fecha</span>
+          <div className="list-row__main">
+            <span className="list-row__title">Fecha</span>
+            <span className="list-row__subtitle">{formatDayWithWeekday(selectedDateMs)}</span>
+          </div>
           <input
             type="date"
+            className="field-date"
             max={todayStr}
             value={dateStr}
-            onChange={(e) => setDateStr(e.target.value)}
-            style={{
-              border: 'none',
-              background: 'var(--bg-fill-tertiary)',
-              borderRadius: 10,
-              padding: '8px 12px',
-              fontSize: 16,
-              color: 'var(--text-primary)',
+            onChange={(e) => {
+              if (isValidLocalDateInput(e.target.value)) {
+                setDateStr(e.target.value > todayStr ? todayStr : e.target.value)
+              }
             }}
           />
         </label>
@@ -97,4 +106,14 @@ export const ManualWorkoutView: React.FC<ManualWorkoutViewProps> = ({
       </div>
     </Sheet>
   )
+}
+
+/** RF-36 / D-121 · Log a workout on a past date, preloaded and ready to edit. */
+export const ManualWorkoutView: React.FC<ManualWorkoutViewProps> = ({
+  open,
+  onClose,
+  onCreate,
+}) => {
+  if (!open) return null
+  return <ManualWorkoutSheet onClose={onClose} onCreate={onCreate} />
 }

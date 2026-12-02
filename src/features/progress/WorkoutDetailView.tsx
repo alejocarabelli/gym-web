@@ -5,7 +5,14 @@ import {
   effectiveWeightStep,
 } from '../../models/types'
 import {
+  addDays,
+  isValidLocalDateInput,
+  parseLocalDateInput,
+  toLocalDateInput,
+} from '../../services/calendar'
+import {
   formatDay,
+  formatDayWithWeekday,
   formatDuration,
   formatSetSummary,
   formatVolume,
@@ -19,12 +26,19 @@ import {
   deleteSetFromPastWorkout,
   deleteWorkout,
   updatePastSet,
+  updateWorkoutDate,
 } from '../../services/historyService'
 import { orderedPerformedExercises, orderedSets } from '../../services/workoutService'
 import { makeWorkoutSummary } from '../../services/workoutSummary'
 import { useApp } from '../../store/AppContext'
-import { IconChevronLeft, IconChevronRight, IconPlus, IconTrash } from '../../components/Icons'
-import { ActionSheet } from '../../components/Sheet'
+import {
+  IconCalendar,
+  IconChevronLeft,
+  IconChevronRight,
+  IconPlus,
+  IconTrash,
+} from '../../components/Icons'
+import { ActionSheet, Sheet } from '../../components/Sheet'
 import { ValueStepper } from '../../components/ValueStepper'
 import { ExercisePickerView } from '../routines/ExercisePickerView'
 
@@ -35,7 +49,7 @@ interface WorkoutDetailViewProps {
   onOpenExercise: (exerciseId: string) => void
 }
 
-/** RF-26, RF-27, RF-37 · Past workout detail with inline editing of weight, reps, sets, and exercises. */
+/** RF-26, RF-27, RF-37 · Past workout detail with inline editing of date, weight, reps, sets, and exercises. */
 export const WorkoutDetailView: React.FC<WorkoutDetailViewProps> = ({
   workoutId,
   initialEditing = false,
@@ -46,12 +60,41 @@ export const WorkoutDetailView: React.FC<WorkoutDetailViewProps> = ({
   const [isEditing, setIsEditing] = useState(initialEditing)
   const [addingExercise, setAddingExercise] = useState(false)
   const [confirmDelete, setConfirmDelete] = useState(false)
+  const [dateSheetOpen, setDateSheetOpen] = useState(false)
+  const [draftDateStr, setDraftDateStr] = useState('')
+  const [todayStr, setTodayStr] = useState(() => toLocalDateInput(Date.now()))
 
   const workout = data.workouts.find((w) => w.id === workoutId)
   if (!workout) return null
 
   const summary = makeWorkoutSummary(workout)
   const exercises = orderedPerformedExercises(workout)
+  const workoutDateStr = toLocalDateInput(workout.startedAt)
+
+  const openDateSheet = () => {
+    setTodayStr(toLocalDateInput(Date.now()))
+    setDraftDateStr(workoutDateStr)
+    setDateSheetOpen(true)
+  }
+
+  const applyDateString = (nextStr: string) => {
+    if (!isValidLocalDateInput(nextStr)) return
+    const clampedStr = nextStr > todayStr ? todayStr : nextStr
+    const nextMs = parseLocalDateInput(clampedStr)
+    commit((prev) => updateWorkoutDate(prev, workout.id, nextMs))
+  }
+
+  const nudgeDraftDate = (deltaDays: number) => {
+    const baseMs = isValidLocalDateInput(draftDateStr)
+      ? parseLocalDateInput(draftDateStr)
+      : workout.startedAt
+    const nextStr = toLocalDateInput(addDays(baseMs, deltaDays))
+    setDraftDateStr(nextStr > todayStr ? todayStr : nextStr)
+  }
+
+  const draftValid = isValidLocalDateInput(draftDateStr)
+  const draftMs = draftValid ? parseLocalDateInput(draftDateStr) : workout.startedAt
+  const isDraftAtToday = draftValid && draftDateStr >= todayStr
 
   return (
     <div className="anim-push-in" style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
@@ -94,6 +137,47 @@ export const WorkoutDetailView: React.FC<WorkoutDetailViewProps> = ({
                 <span className="stat-box__label">Volumen</span>
               </div>
             </div>
+          </div>
+        </div>
+
+        <div className="list-section">
+          <div className="list-group">
+            {isEditing ? (
+              <label className="list-row">
+                <div className="list-row__main">
+                  <span className="list-row__title">Fecha</span>
+                  <span className="list-row__subtitle">
+                    {formatDayWithWeekday(workout.startedAt)}
+                  </span>
+                </div>
+                <input
+                  type="date"
+                  className="field-date"
+                  aria-label="Fecha del entrenamiento"
+                  max={todayStr}
+                  value={workoutDateStr}
+                  onChange={(e) => applyDateString(e.target.value)}
+                />
+              </label>
+            ) : (
+              <button
+                type="button"
+                className="list-row list-row--interactive"
+                onClick={openDateSheet}
+              >
+                <span
+                  className="list-row__title"
+                  style={{ display: 'inline-flex', alignItems: 'center', gap: 9 }}
+                >
+                  <IconCalendar size={17} />
+                  <span>Fecha</span>
+                </span>
+                <span className="list-row__trailing">
+                  <span>{formatDayWithWeekday(workout.startedAt)}</span>
+                  <IconChevronRight size={16} />
+                </span>
+              </button>
+            )}
           </div>
         </div>
 
@@ -292,6 +376,79 @@ export const WorkoutDetailView: React.FC<WorkoutDetailViewProps> = ({
           }
         }}
       />
+
+      <Sheet
+        open={dateSheetOpen}
+        onClose={() => setDateSheetOpen(false)}
+        title="Cambiar fecha"
+        leftAction={
+          <button type="button" className="icon-btn" onClick={() => setDateSheetOpen(false)}>
+            Cancelar
+          </button>
+        }
+        rightAction={
+          <button
+            type="button"
+            className="icon-btn"
+            disabled={!draftValid}
+            onClick={() => {
+              if (draftValid) {
+                applyDateString(draftDateStr)
+                setDateSheetOpen(false)
+              }
+            }}
+          >
+            Guardar
+          </button>
+        }
+      >
+        <div className="list-group">
+          <label className="list-row">
+            <div className="list-row__main">
+              <span className="list-row__title">Fecha</span>
+              <span className="list-row__subtitle">{formatDayWithWeekday(draftMs)}</span>
+            </div>
+            <input
+              type="date"
+              className="field-date"
+              aria-label="Nueva fecha del entrenamiento"
+              max={todayStr}
+              value={draftDateStr}
+              onChange={(e) => {
+                if (isValidLocalDateInput(e.target.value)) {
+                  setDraftDateStr(e.target.value > todayStr ? todayStr : e.target.value)
+                }
+              }}
+            />
+          </label>
+        </div>
+
+        <div className="date-nudge-row">
+          <button
+            type="button"
+            className="date-quick-btn"
+            onClick={() => nudgeDraftDate(-1)}
+          >
+            −1 día
+          </button>
+          <button
+            type="button"
+            className="date-quick-btn"
+            disabled={isDraftAtToday}
+            onClick={() => setDraftDateStr(todayStr)}
+          >
+            Hoy
+          </button>
+          <button
+            type="button"
+            className="date-quick-btn"
+            disabled={isDraftAtToday}
+            onClick={() => nudgeDraftDate(1)}
+          >
+            +1 día
+          </button>
+        </div>
+      </Sheet>
 
       <ActionSheet
         open={confirmDelete}

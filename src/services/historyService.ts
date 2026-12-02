@@ -8,7 +8,7 @@ import {
   type Workout,
   newId,
 } from '../models/types'
-import { isSameDay } from './calendar'
+import { isSameDay, startOfDay } from './calendar'
 import { orderedPlannedExercises } from './routineService'
 import { buildPerformedExercise, orderedPerformedExercises, orderedSets } from './workoutService'
 
@@ -231,6 +231,83 @@ export function deleteExerciseFromPastWorkout(
         .filter((p) => p.id !== performedId)
         .map((p, idx) => ({ ...p, order: idx }))
       return { ...w, exercises: remaining }
+    }),
+  }
+}
+
+export function updateWorkoutDate(
+  data: AppData,
+  workoutId: string,
+  selectedDateMs: number,
+  now: number = Date.now(),
+): AppData {
+  const workout = data.workouts.find((w) => w.id === workoutId)
+  if (!workout || workout.endedAt === null || !Number.isFinite(selectedDateMs)) return data
+
+  const clamped = Math.min(selectedDateMs, now)
+  if (isSameDay(clamped, workout.startedAt)) return data
+
+  const target = new Date(clamped)
+  const ty = target.getFullYear()
+  const tm = target.getMonth()
+  const td = target.getDate()
+
+  let newStart: number
+  let newEnd: number
+
+  if (workout.isManualEntry) {
+    if (isSameDay(clamped, now)) {
+      newStart = now
+      newEnd = now
+    } else {
+      newStart = new Date(ty, tm, td, 12, 0, 0, 0).getTime()
+      newEnd = newStart
+    }
+  } else {
+    const durationMs = Math.max(0, workout.endedAt - workout.startedAt)
+    const orig = new Date(workout.startedAt)
+    const candidateStart = new Date(
+      ty,
+      tm,
+      td,
+      orig.getHours(),
+      orig.getMinutes(),
+      orig.getSeconds(),
+      orig.getMilliseconds(),
+    ).getTime()
+
+    if (candidateStart + durationMs <= now) {
+      newStart = candidateStart
+      newEnd = candidateStart + durationMs
+    } else {
+      newEnd = now
+      newStart = Math.max(startOfDay(clamped), now - durationMs)
+    }
+  }
+
+  const delta = newStart - workout.startedAt
+
+  return {
+    ...data,
+    updatedAt: now,
+    workouts: data.workouts.map((w) => {
+      if (w.id !== workoutId) return w
+      return {
+        ...w,
+        startedAt: newStart,
+        endedAt: newEnd,
+        exercises: w.exercises.map((p) => ({
+          ...p,
+          sets: p.sets.map((s) => {
+            if (!s.isCompleted) return s
+            if (w.isManualEntry || s.completedAt === null) {
+              return { ...s, completedAt: newStart }
+            }
+            const shifted = s.completedAt + delta
+            return { ...s, completedAt: Math.min(newEnd, Math.max(newStart, shifted)) }
+          }),
+        })),
+      }
     }),
   }
 }

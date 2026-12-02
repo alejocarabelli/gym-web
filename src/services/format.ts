@@ -73,7 +73,7 @@ export function formatVolume(kg: number): string {
   return `${volumeFormatter.format(Math.round(kg))} kg`
 }
 
-/** "Hoy", "Ayer" or "mar 24 sep" */
+/** "Hoy", "Ayer" or "mar, 24 sep" */
 export function formatDay(timestamp: number, now: number = Date.now()): string {
   if (isSameDay(timestamp, now)) return 'Hoy'
   if (isSameDay(timestamp, addDays(now, -1))) return 'Ayer'
@@ -89,6 +89,25 @@ export function formatDay(timestamp: number, now: number = Date.now()): string {
     ...(sameYear ? {} : { year: 'numeric' }),
   })
   return formatter.format(d).replace(/\./g, '')
+}
+
+/** Always shows the weekday ("Hoy · mié, 2 dic", "Ayer · mar, 1 dic", "lun, 30 nov"). */
+export function formatDayWithWeekday(timestamp: number, now: number = Date.now()): string {
+  const d = new Date(timestamp)
+  const n = new Date(now)
+  const sameYear = d.getFullYear() === n.getFullYear()
+  const base = new Intl.DateTimeFormat('es-AR', {
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
+    ...(sameYear ? {} : { year: 'numeric' }),
+  })
+    .format(d)
+    .replace(/\./g, '')
+
+  if (isSameDay(timestamp, now)) return `Hoy · ${base}`
+  if (isSameDay(timestamp, addDays(now, -1))) return `Ayer · ${base}`
+  return base
 }
 
 /** Best mark: "60 kg × 8" · bodyweight: "12 reps" */

@@ -197,6 +197,13 @@ export const IconShieldCheck: React.FC<IconProps> = ({ size = 18, className }) =
   </svg>
 )
 
+export const IconCalendar: React.FC<IconProps> = ({ size = 18, className }) => (
+  <svg {...base(size, 2)} className={className}>
+    <rect x="3" y="4.5" width="18" height="16.5" rx="3" />
+    <path d="M8 2.5v3.5M16 2.5v3.5M3 9.5h18" />
+  </svg>
+)
+
 export const IconSealCheck: React.FC<IconProps> = ({ size = 72, className }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden="true">
     <path d="M12 1.8l2.5 1.8 3.1-.3 1.2 2.9 2.9 1.2-.3 3.1 1.8 2.5-1.8 2.5.3 3.1-2.9 1.2-1.2 2.9-3.1-.3L12 22.2l-2.5-1.8-3.1.3-1.2-2.9-2.9-1.2.3-3.1L.8 12l1.8-2.5-.3-3.1 2.9-1.2 1.2-2.9 3.1.3L12 1.8Zm4.2 7.5a1 1 0 0 0-1.4 0L11 13.1l-1.8-1.8a1 1 0 0 0-1.4 1.4l2.5 2.5a1 1 0 0 0 1.4 0l4.5-4.5a1 1 0 0 0 0-1.4Z" />

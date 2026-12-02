@@ -5,9 +5,9 @@ import { activeDaysInWeekOf, activityLevel, buildWeeks, setsPerDay } from '../ac
 import { decideAutoClose } from '../autoClose'
 import { parseAndApplyImport, serializeBackup } from '../backupService'
 import { bestSetOf, isRecordImprovement } from '../bestSet'
-import { dayKey, startOfWeek } from '../calendar'
+import { dayKey, isSameDay, isValidLocalDateInput, parseLocalDateInput, startOfWeek } from '../calendar'
 import { type CatalogFile, syncCatalog } from '../catalogSync'
-import { createManualWorkout, deleteSetFromPastWorkout } from '../historyService'
+import { createManualWorkout, deleteSetFromPastWorkout, updateWorkoutDate } from '../historyService'
 import { suggestNextSession } from '../nextSession'
 import { preloadValues } from '../preload'
 import {
@@ -463,3 +463,75 @@ describe('Workout & Routine invariants (D-113, D-114, D-116, RF-08, RF-38)', () 
     }
   })
 })
+
+describe('Workout date editing (updateWorkoutDate & isValidLocalDateInput)', () => {
+  it('validates YYYY-MM-DD local date strings strictly', () => {
+    expect(isValidLocalDateInput('2026-12-01')).toBe(true)
+    expect(isValidLocalDateInput('2026-02-28')).toBe(true)
+    expect(isValidLocalDateInput('')).toBe(false)
+    expect(isValidLocalDateInput('2026-02-30')).toBe(false)
+    expect(isValidLocalDateInput('2026-13-01')).toBe(false)
+    expect(isValidLocalDateInput('not-a-date')).toBe(false)
+  })
+
+  it('moves a manual workout to another past day and updates setsPerDay and set timestamps', () => {
+    const now = localDate(2026, 12, 2, 16, 0)
+    let data = syncCatalog(createEmptyAppData(now), catalog, now)
+    const bench = data.exercises.find((e) => e.catalogKey === 'bench-press')!
+    const created = createRoutine(data, 'Torso')
+    data = addExercisesToSession(created.data, created.routine.id, created.routine.sessions[0].id, [bench.id])
+    const session = data.routines[0].sessions[0]
+
+    const manual = createManualWorkout(data, parseLocalDateInput('2026-11-30'), session, now)
+    data = manual.data
+    expect(setsPerDay(data.workouts).get('2026-11-30')).toBe(3)
+    expect(setsPerDay(data.workouts).get('2026-12-01')).toBeUndefined()
+
+    data = updateWorkoutDate(data, manual.workout.id, parseLocalDateInput('2026-12-01'), now)
+    const moved = data.workouts.find((w) => w.id === manual.workout.id)!
+    expect(dayKey(moved.startedAt)).toBe('2026-12-01')
+    expect(moved.endedAt).toBe(moved.startedAt)
+    expect(moved.exercises[0].sets.every((s) => s.completedAt === moved.startedAt)).toBe(true)
+    expect(setsPerDay(data.workouts).get('2026-11-30')).toBeUndefined()
+    expect(setsPerDay(data.workouts).get('2026-12-01')).toBe(3)
+  })
+
+  it('preserves duration and time-of-day on timed workouts and clamps safely when moved to today or future', () => {
+    const now = localDate(2026, 12, 2, 10, 0) // 10:00 AM today
+    let data = syncCatalog(createEmptyAppData(now), catalog, now)
+    const bench = data.exercises.find((e) => e.catalogKey === 'bench-press')!
+    const created = createRoutine(data, 'Torso')
+    data = addExercisesToSession(created.data, created.routine.id, created.routine.sessions[0].id, [bench.id])
+    const session = data.routines[0].sessions[0]
+
+    const origStart = localDate(2026, 11, 29, 18, 15) // 18:15
+    const origSetAt = localDate(2026, 11, 29, 18, 25)
+    const origEnd = localDate(2026, 11, 29, 19, 5) // 50 min duration
+    const started = startSessionWorkout(data, session, origStart)
+    data = started.data
+    const perf = started.workout!.exercises[0]
+    data = toggleSetCompletion(data, started.workout!.id, perf.id, perf.sets[0].id, origSetAt)
+    data = finishWorkout(data, started.workout!.id, false, origEnd).data
+
+    // Same-day selection is a no-op
+    const sameDay = updateWorkoutDate(data, started.workout!.id, parseLocalDateInput('2026-11-29'), now)
+    expect(sameDay).toBe(data)
+
+    // Move to another past day -> preserves 18:15 start and 50 min duration
+    const movedPast = updateWorkoutDate(data, started.workout!.id, parseLocalDateInput('2026-11-30'), now)
+    const wPast = movedPast.workouts.find((w) => w.id === started.workout!.id)!
+    expect(dayKey(wPast.startedAt)).toBe('2026-11-30')
+    expect(new Date(wPast.startedAt).getHours()).toBe(18)
+    expect(new Date(wPast.startedAt).getMinutes()).toBe(15)
+    expect(wPast.endedAt! - wPast.startedAt).toBe(50 * 60 * 1000)
+    expect(wPast.exercises[0].sets[0].completedAt).toBe(wPast.startedAt + 10 * 60 * 1000)
+
+    // Move evening workout onto today (10:00 AM) or future -> clamps endedAt <= now while staying on today & keeping 50 min duration
+    const movedFuture = updateWorkoutDate(movedPast, started.workout!.id, parseLocalDateInput('2026-12-05'), now)
+    const wToday = movedFuture.workouts.find((w) => w.id === started.workout!.id)!
+    expect(isSameDay(wToday.startedAt, now)).toBe(true)
+    expect(wToday.endedAt).toBe(now)
+    expect(wToday.endedAt! - wToday.startedAt).toBe(50 * 60 * 1000)
+  })
+})
+

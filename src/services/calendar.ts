@@ -45,6 +45,15 @@ export function dayKey(timestamp: number): string {
   return `${y}-${m}-${day}`
 }
 
+export function isValidLocalDateInput(yyyyMmDd: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(yyyyMmDd)) return false
+  const [y, m, d] = yyyyMmDd.split('-').map(Number)
+  if (!Number.isFinite(y) || !Number.isFinite(m) || !Number.isFinite(d)) return false
+  if (y < 1970 || m < 1 || m > 12 || d < 1 || d > 31) return false
+  const dt = new Date(y, m - 1, d, 12, 0, 0, 0)
+  return dt.getFullYear() === y && dt.getMonth() === m - 1 && dt.getDate() === d
+}
+
 export function parseLocalDateInput(yyyyMmDd: string): number {
   const [y, m, d] = yyyyMmDd.split('-').map(Number)
   return new Date(y, (m || 1) - 1, d || 1, 12, 0, 0, 0).getTime()
