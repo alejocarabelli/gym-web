@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { activeDaysInWeekOf, buildWeeks, setsPerDay } from '../../services/activity'
-import { startOfWeek } from '../../services/calendar'
-import { formatElapsed } from '../../services/format'
+import { isSameDay, startOfWeek } from '../../services/calendar'
+import { formatDuration, formatElapsed, formatVolume } from '../../services/format'
 import { suggestNextSession } from '../../services/nextSession'
 import { orderedPlannedExercises, orderedSessions } from '../../services/routineService'
 import { goalForWeekStarting } from '../../services/weeklyGoals'
@@ -14,11 +14,13 @@ import {
   startEmptyWorkout,
   startSessionWorkout,
 } from '../../services/workoutService'
+import { makeWorkoutSummary } from '../../services/workoutSummary'
 import { hapticImpact, hapticSelection } from '../../services/haptics'
 import { useApp } from '../../store/AppContext'
 import { ActivityGrid } from '../../components/ActivityGrid'
 import {
   IconArrowRightCircleFill,
+  IconCheck,
   IconCheckCircleFill,
   IconEllipsis,
   IconPlus,
@@ -43,6 +45,7 @@ export const TodayView: React.FC = () => {
   } = useApp()
 
   const [selectedSessionId, setSelectedSessionId] = useState<string | null>(null)
+  const [extraSessionCount, setExtraSessionCount] = useState<number | null>(null)
   const [sessionWave, setSessionWave] = useState<{ key: number; origin: PixelWaveOrigin }>({
     key: 0,
     origin: { x: 0.35, y: 0.96 },
@@ -65,6 +68,51 @@ export const TodayView: React.FC = () => {
     () => suggestNextSession(activeRoutine, data.workouts),
     [activeRoutine, data.workouts],
   )
+
+  // Completed workouts logged on today's local calendar day (newest first).
+  const todayCompletedWorkouts = useMemo(
+    () =>
+      data.workouts
+        .filter((w) => w.endedAt !== null && isSameDay(w.startedAt, now))
+        .sort((a, b) => b.startedAt - a.startedAt),
+    [data.workouts, now],
+  )
+
+  const wantsExtraSession = extraSessionCount === todayCompletedWorkouts.length
+
+  const todaySummary = useMemo(() => {
+    if (todayCompletedWorkouts.length === 0) return null
+    let durationMs = 0
+    let completedSets = 0
+    let volumeKg = 0
+    for (const w of todayCompletedWorkouts) {
+      const s = makeWorkoutSummary(w)
+      durationMs += s.durationMs
+      completedSets += s.completedSets
+      volumeKg += s.volumeKg
+    }
+    return {
+      durationMs,
+      completedSets,
+      volumeKg,
+      latestName: todayCompletedWorkouts[0].sessionName || 'Entrenamiento',
+      count: todayCompletedWorkouts.length,
+    }
+  }, [todayCompletedWorkouts])
+
+  // Refresh clock when returning to foreground so midnight rollover automatically shows the new day.
+  useEffect(() => {
+    const syncClock = () => setNow(Date.now())
+    const onVis = () => {
+      if (document.visibilityState === 'visible') syncClock()
+    }
+    document.addEventListener('visibilitychange', onVis)
+    window.addEventListener('focus', syncClock)
+    return () => {
+      document.removeEventListener('visibilitychange', onVis)
+      window.removeEventListener('focus', syncClock)
+    }
+  }, [])
 
   // Reset manual chip selection whenever suggested session changes.
   useEffect(() => {
@@ -145,7 +193,8 @@ export const TodayView: React.FC = () => {
     }
   }
 
-  const hasFloatingCta = Boolean(activeWorkout || selectedSession)
+  const showDoneForToday = !activeWorkout && todaySummary !== null && !wantsExtraSession
+  const hasFloatingCta = Boolean(activeWorkout || (!showDoneForToday && selectedSession))
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
@@ -182,7 +231,7 @@ export const TodayView: React.FC = () => {
             <ActivityGrid weeks={weeks} setsMap={setsMap} cellSize={12} spacing={3} now={now} />
           </section>
 
-          {/* Main content: InProgress, Suggested session, or Empty state */}
+          {/* Main content: InProgress, DoneForToday resting state, Suggested session, or Empty state */}
           {activeWorkout ? (
             (() => {
               const total = activeWorkout.exercises.reduce((a, p) => a + p.sets.length, 0)
@@ -210,6 +259,85 @@ export const TodayView: React.FC = () => {
                 </section>
               )
             })()
+          ) : showDoneForToday && todaySummary ? (
+            <>
+              <section
+                className="card today-done-card"
+                aria-label="Entrenamiento completado por hoy"
+              >
+                {/* Continuous serene ambient animation */}
+                <div className="today-done-card__ambient" aria-hidden="true">
+                  <div className="today-done-card__aura" />
+                  <div className="today-done-card__motes">
+                    <span className="today-done-card__mote today-done-card__mote--1" />
+                    <span className="today-done-card__mote today-done-card__mote--2" />
+                    <span className="today-done-card__mote today-done-card__mote--3" />
+                    <span className="today-done-card__mote today-done-card__mote--4" />
+                    <span className="today-done-card__mote today-done-card__mote--5" />
+                    <span className="today-done-card__mote today-done-card__mote--6" />
+                  </div>
+                </div>
+
+                <div className="today-done-card__orb-stage" aria-hidden="true">
+                  <span className="today-done-card__ring today-done-card__ring--1" />
+                  <span className="today-done-card__ring today-done-card__ring--2" />
+                  <div className="today-done-card__medallion">
+                    <IconCheck size={30} />
+                  </div>
+                </div>
+
+                <div className="today-done-card__copy">
+                  <h2 className="today-done-card__title">Listo por hoy</h2>
+                  <p className="today-done-card__subtitle">
+                    {todaySummary.count > 1
+                      ? `${todaySummary.count} sesiones completadas hoy`
+                      : `Cumpliste con ${todaySummary.latestName}`}
+                  </p>
+                </div>
+
+                <div className="today-done-card__stats">
+                  {todaySummary.durationMs >= 60_000 && (
+                    <div className="today-done-card__stat">
+                      <span className="today-done-card__stat-val tabular">
+                        {formatDuration(todaySummary.durationMs)}
+                      </span>
+                      <span className="today-done-card__stat-label">Duración</span>
+                    </div>
+                  )}
+                  <div className="today-done-card__stat">
+                    <span className="today-done-card__stat-val tabular">
+                      {todaySummary.completedSets}
+                    </span>
+                    <span className="today-done-card__stat-label">
+                      {todaySummary.completedSets === 1 ? 'Serie' : 'Series'}
+                    </span>
+                  </div>
+                  {todaySummary.volumeKg > 0 && (
+                    <div className="today-done-card__stat">
+                      <span className="today-done-card__stat-val tabular">
+                        {formatVolume(todaySummary.volumeKg)}
+                      </span>
+                      <span className="today-done-card__stat-label">Volumen</span>
+                    </div>
+                  )}
+                </div>
+              </section>
+
+              {activeRoutine && sessions.length > 0 && (
+                <div className="today-done-footer">
+                  <button
+                    type="button"
+                    className="today-done-footer__btn"
+                    onClick={() => {
+                      hapticSelection()
+                      setExtraSessionCount(todayCompletedWorkouts.length)
+                    }}
+                  >
+                    Entrenar de nuevo
+                  </button>
+                </div>
+              )}
+            </>
           ) : activeRoutine && selectedSession ? (
             <>
               <section
@@ -264,8 +392,20 @@ export const TodayView: React.FC = () => {
                 </div>
               </section>
 
-              {sessions.length > 1 && (
+              {(sessions.length > 1 || todaySummary !== null) && (
                 <div className="chips-scroll" role="group" aria-label="Otras sesiones">
+                  {todaySummary !== null && (
+                    <button
+                      type="button"
+                      className="chip"
+                      onClick={() => {
+                        hapticSelection()
+                        setExtraSessionCount(null)
+                      }}
+                    >
+                      Volver
+                    </button>
+                  )}
                   {sessions
                     .filter((s) => s.id !== selectedSession.id)
                     .map((session) => (

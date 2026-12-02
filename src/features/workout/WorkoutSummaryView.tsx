@@ -1,7 +1,8 @@
 import React from 'react'
 import { formatDuration, formatVolume } from '../../services/format'
 import type { WorkoutSummary } from '../../services/workoutSummary'
-import { PixelCheckBadge, PixelWaveOverlay } from '../../components/PixelWaveOverlay'
+import { IconSealCheck } from '../../components/Icons'
+import { PixelWaveOverlay } from '../../components/PixelWaveOverlay'
 
 interface WorkoutSummaryViewProps {
   name: string
@@ -28,7 +29,7 @@ export const WorkoutSummaryView: React.FC<WorkoutSummaryViewProps> = ({
         />
         <div className="summary-screen__body">
           <div className="summary-screen__icon">
-            <PixelCheckBadge size={78} />
+            <IconSealCheck size={76} />
           </div>
           <h1 className="summary-screen__title">{name}</h1>
           <div className="stats-row">

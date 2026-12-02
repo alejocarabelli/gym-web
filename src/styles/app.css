@@ -926,6 +926,320 @@
   gap: 6px;
 }
 
+/* "Listo por hoy" Resting State Card with Living Ambient Animation */
+.today-done-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 36px 22px 24px;
+  gap: 18px;
+}
+
+.today-done-card__ambient {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.today-done-card__aura {
+  position: absolute;
+  top: -24px;
+  left: 50%;
+  width: 280px;
+  height: 220px;
+  transform: translate3d(-50%, 0, 0);
+  background: radial-gradient(
+    ellipse at 50% 48%,
+    rgba(var(--accent-rgb), 0.34) 0%,
+    rgba(var(--accent-rgb), 0.14) 44%,
+    transparent 74%
+  );
+  filter: blur(18px);
+  animation: todayAuraBreathe 6.8s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.today-done-card__motes {
+  position: absolute;
+  inset: 0;
+}
+
+.today-done-card__mote {
+  position: absolute;
+  bottom: 18%;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: rgba(var(--accent-rgb), 0.9);
+  box-shadow: 0 0 8px rgba(var(--accent-rgb), 0.75);
+  opacity: 0;
+  animation: todayMoteDrift 6.5s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.today-done-card__mote--1 {
+  left: 18%;
+  animation-duration: 6.4s;
+  animation-delay: 0s;
+}
+.today-done-card__mote--2 {
+  left: 32%;
+  width: 2.5px;
+  height: 2.5px;
+  animation-duration: 7.6s;
+  animation-delay: -2.1s;
+}
+.today-done-card__mote--3 {
+  left: 48%;
+  width: 3.5px;
+  height: 3.5px;
+  animation-duration: 5.9s;
+  animation-delay: -4.2s;
+}
+.today-done-card__mote--4 {
+  left: 65%;
+  animation-duration: 7.1s;
+  animation-delay: -1.3s;
+}
+.today-done-card__mote--5 {
+  left: 78%;
+  width: 2.5px;
+  height: 2.5px;
+  animation-duration: 8.2s;
+  animation-delay: -3.5s;
+}
+.today-done-card__mote--6 {
+  left: 84%;
+  width: 2px;
+  height: 2px;
+  animation-duration: 6.8s;
+  animation-delay: -5.4s;
+}
+
+.today-done-card__orb-stage {
+  position: relative;
+  z-index: 1;
+  width: 112px;
+  height: 112px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.today-done-card__ring {
+  position: absolute;
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  border: 1px solid rgba(var(--accent-rgb), 0.52);
+  box-shadow: 0 0 18px rgba(var(--accent-rgb), 0.22);
+  pointer-events: none;
+  opacity: 0;
+  animation: todayRingPulse 4.8s cubic-bezier(0.22, 0.72, 0.34, 1) infinite;
+  will-change: transform, opacity;
+}
+
+.today-done-card__ring--2 {
+  animation-delay: -2.4s;
+}
+
+.today-done-card__medallion {
+  position: relative;
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--glass-accent-bg);
+  color: var(--on-accent);
+  border: 1px solid var(--glass-accent-border);
+  box-shadow:
+    0 12px 30px rgba(0, 0, 0, 0.42),
+    0 0 28px rgba(var(--accent-rgb), 0.42),
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.45),
+    inset 0 -2px 6px rgba(0, 0, 0, 0.25);
+  animation: todayOrbBreathe 4.8s ease-in-out infinite;
+  will-change: transform, box-shadow;
+}
+
+.today-done-card__medallion::before {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg,
+    transparent 230deg,
+    rgba(220, 248, 255, 0.65) 305deg,
+    transparent 360deg
+  );
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 1.5px), #000 calc(100% - 1px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 1.5px), #000 calc(100% - 1px));
+  animation: todayRimOrbit 8.5s linear infinite;
+  pointer-events: none;
+}
+
+.today-done-card__copy {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.today-done-card__title {
+  margin: 0;
+  font-size: 27px;
+  font-weight: 790;
+  letter-spacing: -0.028em;
+  line-height: 1.12;
+  color: var(--text-primary);
+}
+
+.today-done-card__subtitle {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  line-height: 1.35;
+}
+
+.today-done-card__stats {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 28px;
+  padding-top: 18px;
+  margin-top: 2px;
+  border-top: 1px solid var(--separator);
+}
+
+.today-done-card__stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.today-done-card__stat-val {
+  font-size: 19px;
+  font-weight: 740;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+}
+
+.today-done-card__stat-label {
+  font-size: 10.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-secondary);
+}
+
+.today-done-footer {
+  display: flex;
+  justify-content: center;
+  padding-top: 2px;
+}
+
+.today-done-footer__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: 0 18px;
+  border-radius: var(--radius-pill);
+  background: var(--card-gradient);
+  border: 1px solid var(--rim-border);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.14), inset 0 1px 0 var(--rim-top);
+  -webkit-backdrop-filter: var(--card-blur);
+  backdrop-filter: var(--card-blur);
+  color: var(--text-secondary);
+  font-size: 14px;
+  font-weight: 620;
+  transition:
+    transform var(--dur-fast) var(--spring),
+    color var(--dur-fast),
+    border-color var(--dur-fast);
+}
+
+.today-done-footer__btn:active {
+  transform: scale(0.95);
+  color: var(--text-primary);
+}
+
+@keyframes todayAuraBreathe {
+  0%,
+  100% {
+    opacity: 0.58;
+    transform: translate3d(-50%, 0, 0) scale(0.94);
+  }
+  50% {
+    opacity: 1;
+    transform: translate3d(-50%, -6px, 0) scale(1.1);
+  }
+}
+
+@keyframes todayOrbBreathe {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.045);
+  }
+}
+
+@keyframes todayRingPulse {
+  0% {
+    transform: scale(0.96);
+    opacity: 0;
+  }
+  16% {
+    opacity: 0.55;
+  }
+  100% {
+    transform: scale(1.88);
+    opacity: 0;
+  }
+}
+
+@keyframes todayRimOrbit {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes todayMoteDrift {
+  0% {
+    transform: translate3d(0, 12px, 0) scale(0.6);
+    opacity: 0;
+  }
+  25% {
+    opacity: 0.55;
+  }
+  70% {
+    opacity: 0.3;
+  }
+  100% {
+    transform: translate3d(6px, -110px, 0) scale(1.05);
+    opacity: 0;
+  }
+}
+
 /* Empty State */
 .empty-state {
   display: flex;
@@ -2540,7 +2854,12 @@
   }
 
   .activity-grid--wave .activity-grid__cell,
-  .rest-timer__liquid::after {
+  .rest-timer__liquid::after,
+  .today-done-card__aura,
+  .today-done-card__ring,
+  .today-done-card__medallion,
+  .today-done-card__medallion::before,
+  .today-done-card__mote {
     animation: none !important;
   }
 }

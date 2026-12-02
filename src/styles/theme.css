@@ -190,112 +190,110 @@
     --accent-soft-strong: rgba(86, 168, 188, 0.3);
     --on-accent: #ffffff;
 
-    --grid-0: rgba(255, 255, 255, 0.085);
-    --grid-1: rgba(86, 168, 188, 0.44);
+    --grid-0: rgba(255, 255, 255, 0.065);
+    --grid-1: rgba(86, 168, 188, 0.42);
     --grid-2: rgba(86, 168, 188, 0.72);
     --grid-3: #56a8bc;
 
-    /* Studio Obsidian Ambient Canvas — starts seamlessly from #07090b (theme-color) at top edge */
-    --bg-grouped: #07090b;
-    --bg-base: #07090b;
+    /* True Obsidian Ambient Canvas — starts seamlessly from #000000 (theme-color) at top edge */
+    --bg-grouped: #000000;
+    --bg-base: #020304;
     --ambient-canvas:
-      linear-gradient(180deg, #07090b 0%, rgba(7, 9, 11, 0.78) 5%, rgba(7, 9, 11, 0) 20%),
-      radial-gradient(110% 60% at 16% 24%, rgba(255, 255, 255, 0.085) 0%, rgba(255, 255, 255, 0) 52%),
-      radial-gradient(95% 60% at 88% 28%, rgba(74, 149, 168, 0.2) 0%, rgba(74, 149, 168, 0) 58%),
-      radial-gradient(105% 70% at 18% 82%, rgba(74, 149, 168, 0.16) 0%, rgba(74, 149, 168, 0) 56%),
-      radial-gradient(90% 60% at 85% 92%, rgba(255, 255, 255, 0.07) 0%, rgba(255, 255, 255, 0) 52%),
-      linear-gradient(180deg, #07090b 0%, #07090b 54%, #0a0e12 100%);
+      linear-gradient(180deg, #000000 0%, rgba(0, 0, 0, 0.88) 7%, rgba(0, 0, 0, 0) 22%),
+      radial-gradient(88% 52% at 88% 26%, rgba(44, 110, 128, 0.11) 0%, rgba(44, 110, 128, 0) 60%),
+      radial-gradient(92% 58% at 16% 84%, rgba(36, 94, 112, 0.09) 0%, rgba(36, 94, 112, 0) 58%),
+      linear-gradient(180deg, #000000 0%, #010203 52%, #030609 100%);
 
-    /* Frosted Dark Liquid Glass Surfaces */
-    --bg-card: rgba(34, 38, 44, 0.56);
-    --bg-card-elevated: rgba(42, 46, 52, 0.72);
+    /* Deep Obsidian Frosted Liquid Glass Surfaces */
+    --bg-card: rgba(14, 17, 21, 0.72);
+    --bg-card-elevated: rgba(20, 24, 30, 0.84);
     --card-gradient: linear-gradient(
       158deg,
-      rgba(255, 255, 255, 0.11) 0%,
-      rgba(255, 255, 255, 0.04) 48%,
-      rgba(255, 255, 255, 0.07) 100%
+      rgba(26, 31, 38, 0.66) 0%,
+      rgba(10, 13, 17, 0.78) 54%,
+      rgba(16, 20, 26, 0.72) 100%
     );
-    --card-blur: blur(28px) saturate(165%);
-    --rim-border: rgba(255, 255, 255, 0.16);
-    --rim-outer: rgba(0, 0, 0, 0.45);
-    --rim-top: rgba(255, 255, 255, 0.24);
-    --rim-bottom: rgba(255, 255, 255, 0.05);
+    --card-blur: blur(28px) saturate(160%);
+    --rim-border: rgba(255, 255, 255, 0.11);
+    --rim-outer: rgba(0, 0, 0, 0.7);
+    --rim-top: rgba(255, 255, 255, 0.17);
+    --rim-bottom: rgba(255, 255, 255, 0.035);
     --card-shadow:
-      0 14px 36px rgba(0, 0, 0, 0.44),
-      0 1px 2px rgba(0, 0, 0, 0.32),
+      0 16px 40px rgba(0, 0, 0, 0.72),
+      0 1px 2px rgba(0, 0, 0, 0.55),
       inset 0 1px 0 var(--rim-top),
-      inset 1px 0 0 rgba(126, 210, 230, 0.08),
+      inset 1px 0 0 rgba(116, 204, 224, 0.075),
       inset 0 -1px 0 var(--rim-bottom);
 
-    --technique-bg: #242a2f;
-    --bg-fill-secondary: rgba(255, 255, 255, 0.15);
-    --bg-fill-tertiary: rgba(255, 255, 255, 0.09);
-    --bg-fill-quaternary: rgba(255, 255, 255, 0.05);
-    --separator: rgba(255, 255, 255, 0.095);
-    --separator-strong: rgba(255, 255, 255, 0.19);
+    --technique-bg: #12161b;
+    --bg-fill-secondary: rgba(255, 255, 255, 0.12);
+    --bg-fill-tertiary: rgba(255, 255, 255, 0.07);
+    --bg-fill-quaternary: rgba(255, 255, 255, 0.04);
+    --separator: rgba(255, 255, 255, 0.075);
+    --separator-strong: rgba(255, 255, 255, 0.15);
 
-    /* Dark Floating Liquid Glass Chrome */
+    /* Deep Obsidian Floating Liquid Glass Chrome */
     --glass-bg: linear-gradient(
       160deg,
-      rgba(52, 58, 66, 0.7) 0%,
-      rgba(22, 27, 33, 0.76) 100%
+      rgba(24, 28, 34, 0.78) 0%,
+      rgba(8, 10, 14, 0.88) 100%
     );
-    --glass-border: rgba(255, 255, 255, 0.22);
+    --glass-border: rgba(255, 255, 255, 0.14);
     --glass-shadow:
-      0 18px 42px rgba(0, 0, 0, 0.62),
-      0 2px 8px rgba(0, 0, 0, 0.4),
-      inset 0 1px 0 rgba(255, 255, 255, 0.3),
-      inset 1px 0 0 rgba(132, 218, 238, 0.16),
-      inset -1px 0 0 rgba(86, 168, 188, 0.1),
-      inset 0 -1px 0 rgba(255, 255, 255, 0.06);
+      0 20px 46px rgba(0, 0, 0, 0.8),
+      0 2px 8px rgba(0, 0, 0, 0.6),
+      inset 0 1px 0 rgba(255, 255, 255, 0.22),
+      inset 1px 0 0 rgba(126, 212, 232, 0.12),
+      inset -1px 0 0 rgba(86, 168, 188, 0.08),
+      inset 0 -1px 0 rgba(255, 255, 255, 0.04);
     --glass-pill-active: linear-gradient(
       180deg,
-      rgba(255, 255, 255, 0.17) 0%,
-      rgba(255, 255, 255, 0.09) 100%
+      rgba(255, 255, 255, 0.13) 0%,
+      rgba(255, 255, 255, 0.055) 100%
     );
     --glass-accent-bg: linear-gradient(
       165deg,
-      rgba(94, 182, 202, 0.95) 0%,
-      rgba(58, 130, 148, 0.96) 100%
+      rgba(86, 170, 190, 0.94) 0%,
+      rgba(48, 114, 132, 0.96) 100%
     );
-    --glass-accent-border: rgba(255, 255, 255, 0.36);
+    --glass-accent-border: rgba(255, 255, 255, 0.3);
     --glass-accent-shadow:
-      0 14px 32px rgba(0, 0, 0, 0.48),
-      0 0 22px rgba(86, 168, 188, 0.24),
-      0 0 0 1px rgba(86, 168, 188, 0.22),
-      inset 0 1px 0 rgba(255, 255, 255, 0.42),
-      inset 0 -1px 0 rgba(0, 0, 0, 0.2);
+      0 14px 34px rgba(0, 0, 0, 0.68),
+      0 0 20px rgba(86, 168, 188, 0.2),
+      0 0 0 1px rgba(86, 168, 188, 0.2),
+      inset 0 1px 0 rgba(255, 255, 255, 0.36),
+      inset 0 -1px 0 rgba(0, 0, 0, 0.26);
     --glass-accent-backlit:
-      0 16px 38px rgba(0, 0, 0, 0.56),
-      0 0 34px rgba(102, 198, 220, 0.48),
-      0 0 0 1px rgba(152, 232, 248, 0.36),
-      inset 0 1px 0 rgba(255, 255, 255, 0.6),
-      inset 0 -1px 0 rgba(0, 0, 0, 0.22);
+      0 16px 40px rgba(0, 0, 0, 0.78),
+      0 0 34px rgba(96, 194, 216, 0.44),
+      0 0 0 1px rgba(146, 228, 246, 0.34),
+      inset 0 1px 0 rgba(255, 255, 255, 0.54),
+      inset 0 -1px 0 rgba(0, 0, 0, 0.28);
 
-    /* Skeuomorphic Studio Controls (Dark machined obsidian groove & beveled knobs) */
+    /* Skeuomorphic Studio Controls (Deep Obsidian machined groove & gunmetal knobs) */
     --dial-track-bg: linear-gradient(
       180deg,
-      rgba(0, 0, 0, 0.34) 0%,
-      rgba(255, 255, 255, 0.03) 100%
+      rgba(0, 0, 0, 0.62) 0%,
+      rgba(255, 255, 255, 0.025) 100%
     );
     --dial-track-shadow:
-      inset 0 2px 8px rgba(0, 0, 0, 0.48),
-      inset 0 1px 1px rgba(0, 0, 0, 0.4),
-      0 1px 0 rgba(255, 255, 255, 0.08);
+      inset 0 2px 10px rgba(0, 0, 0, 0.72),
+      inset 0 1px 1px rgba(0, 0, 0, 0.6),
+      0 1px 0 rgba(255, 255, 255, 0.06);
     --knob-bg: linear-gradient(
       160deg,
-      rgba(64, 72, 82, 0.86) 0%,
-      rgba(28, 33, 40, 0.92) 100%
+      rgba(38, 44, 52, 0.92) 0%,
+      rgba(13, 16, 21, 0.96) 100%
     );
     --knob-shadow:
-      0 5px 12px rgba(0, 0, 0, 0.42),
-      0 1px 2px rgba(0, 0, 0, 0.35),
-      inset 0 1px 0 rgba(255, 255, 255, 0.24),
-      inset 0 -2px 3px rgba(0, 0, 0, 0.36);
+      0 6px 14px rgba(0, 0, 0, 0.64),
+      0 1px 2px rgba(0, 0, 0, 0.5),
+      inset 0 1px 0 rgba(255, 255, 255, 0.18),
+      inset 0 -2px 3px rgba(0, 0, 0, 0.48);
     --knob-shadow-pressed:
-      0 1px 3px rgba(0, 0, 0, 0.4),
-      inset 0 2px 6px rgba(0, 0, 0, 0.55),
-      inset 0 -1px 0 rgba(255, 255, 255, 0.12);
+      0 1px 3px rgba(0, 0, 0, 0.6),
+      inset 0 2px 6px rgba(0, 0, 0, 0.72),
+      inset 0 -1px 0 rgba(255, 255, 255, 0.09);
 
     /* Live Rest Timer Liquid Glass Fill */
     --liquid-fill-bg: linear-gradient(
@@ -306,24 +304,24 @@
     );
     --liquid-edge: rgba(158, 232, 248, 0.62);
 
-    /* Luminous Alloy anodized micro-grain (Dark — clean, no wavy lines) */
-    --backdrop-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.86' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.06'/%3E%3C/svg%3E");
+    /* Luminous Alloy anodized micro-grain (Dark — ultra-clean obsidian) */
+    --backdrop-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.86' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.036'/%3E%3C/svg%3E");
     --backdrop-opacity: 1;
 
     --sheet-bg: linear-gradient(
       170deg,
-      rgba(28, 32, 38, 0.94) 0%,
-      rgba(14, 17, 22, 0.96) 100%
+      rgba(15, 18, 23, 0.96) 0%,
+      rgba(6, 8, 11, 0.98) 100%
     );
     --sheet-surface-bg: linear-gradient(
       170deg,
-      rgba(32, 36, 43, 0.96) 0%,
-      rgba(18, 22, 28, 0.97) 100%
+      rgba(19, 23, 29, 0.97) 0%,
+      rgba(9, 11, 15, 0.98) 100%
     );
 
     --text-primary: #f5f7fa;
-    --text-secondary: #9aa4ae;
-    --text-tertiary: #67717b;
+    --text-secondary: #8f9aa5;
+    --text-tertiary: #5d6772;
 
     --danger: #ff574d;
     --danger-soft: rgba(255, 87, 77, 0.16);

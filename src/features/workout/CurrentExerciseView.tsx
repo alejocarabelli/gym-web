@@ -22,7 +22,6 @@ import {
   IconTrophy,
 } from '../../components/Icons'
 import {
-  PixelCheckBadge,
   PixelWaveOverlay,
   type PixelWaveOrigin,
 } from '../../components/PixelWaveOverlay'
@@ -323,7 +322,7 @@ export const CurrentExerciseView: React.FC<CurrentExerciseViewProps> = ({
             variant="celebrate"
           />
           <div className="exercise-done-card__badge">
-            <PixelCheckBadge size={24} />
+            <IconCheckCircleFill size={22} />
             <span>Ejercicio completo</span>
           </div>
           {nextExercise ? (
