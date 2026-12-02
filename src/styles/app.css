@@ -2359,3 +2359,36 @@ button:disabled > [data-haptic-overlay],
 [aria-disabled='true'] > [data-haptic-overlay] {
   pointer-events: none !important;
 }
+
+/* iOS 26.5+/27 native CheckboxSwitch PointerTracking slider drag haptics */
+.slider-haptic-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  overflow: hidden;
+  opacity: 0;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.slider-haptic-clip {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  will-change: transform;
+}
+
+.slider-haptic-input {
+  all: revert;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+}

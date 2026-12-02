@@ -5,6 +5,7 @@ import { cleanWeight, roundWeight, rulerExtent } from '../services/weightRange'
 import { IconMinus, IconPlus } from './Icons'
 import { NumericText } from './NumericText'
 import { PromptModal } from './Sheet'
+import { SliderHapticOverlay } from './SliderHapticOverlay'
 import { useRepeatPress } from './ValueStepper'
 
 interface WeightRulerProps {
@@ -169,25 +170,52 @@ export const WeightRuler: React.FC<WeightRulerProps> = ({
     }
   }, [])
 
+  const processScrollPosition = useCallback(
+    (scrollLeft: number, fromNativeScroll: boolean) => {
+      // Always update pixel-by-pixel wheel curve (including during smooth +/- scroll!)
+      applyWheelVisuals(scrollLeft)
+
+      if (fromNativeScroll && isProgrammaticRef.current) return
+      if (!fromNativeScroll) {
+        isProgrammaticRef.current = false
+        if (progTimerRef.current !== null) {
+          window.clearTimeout(progTimerRef.current)
+          progTimerRef.current = null
+        }
+      }
+
+      const idx = Math.max(0, Math.min(tickCount, Math.round(scrollLeft / TICK_WIDTH)))
+      if (idx !== indexOf(lastWeightRef.current)) {
+        const nextWeight = cleanWeight(idx * safeStep)
+        lastEmittedWeightRef.current = nextWeight
+        lastWeightRef.current = nextWeight
+        if (fromNativeScroll) hapticSelection()
+        onChange(nextWeight)
+      }
+      if (idx > tickCount - 20) {
+        setExtraUpper((prev) => cleanWeight(Math.max(prev, upper) + Math.max(50, upper / 2)))
+      }
+    },
+    [applyWheelVisuals, indexOf, onChange, safeStep, tickCount, upper],
+  )
+
   const handleScroll = useCallback(() => {
     const el = scrollRef.current
     if (!el) return
+    processScrollPosition(el.scrollLeft, true)
+  }, [processScrollPosition])
 
-    // Always update pixel-by-pixel wheel curve (including during smooth +/- scroll!)
-    applyWheelVisuals(el.scrollLeft)
+  const handleDragScroll = useCallback(
+    (scrollLeft: number) => {
+      processScrollPosition(scrollLeft, false)
+    },
+    [processScrollPosition],
+  )
 
-    if (isProgrammaticRef.current) return
-    const idx = Math.max(0, Math.min(tickCount, Math.round(el.scrollLeft / TICK_WIDTH)))
-    if (idx !== indexOf(lastWeightRef.current)) {
-      const nextWeight = cleanWeight(idx * safeStep)
-      lastEmittedWeightRef.current = nextWeight
-      lastWeightRef.current = nextWeight
-      onChange(nextWeight)
-    }
-    if (idx > tickCount - 20) {
-      setExtraUpper((prev) => cleanWeight(Math.max(prev, upper) + Math.max(50, upper / 2)))
-    }
-  }, [applyWheelVisuals, indexOf, onChange, safeStep, tickCount, upper])
+  const getCurrentIndex = useCallback(
+    () => Math.max(0, Math.min(tickCount, indexOf(lastWeightRef.current))),
+    [indexOf, tickCount],
+  )
 
   const stepDown = useCallback(() => {
     hapticSelection()
@@ -292,6 +320,13 @@ export const WeightRuler: React.FC<WeightRulerProps> = ({
             })}
           </div>
         </div>
+        <SliderHapticOverlay
+          scrollRef={scrollRef}
+          stepPx={TICK_WIDTH}
+          getCurrentIndex={getCurrentIndex}
+          maxIndex={tickCount}
+          onScrollPosition={handleDragScroll}
+        />
       </div>
 
       <PromptModal

@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { hapticSelection } from '../services/haptics'
+import { hapticSelection, isIOSDevice } from '../services/haptics'
+import { SliderHapticOverlay } from './SliderHapticOverlay'
 
 interface RepsPickerProps {
   reps: number
@@ -12,7 +13,8 @@ const VISIBLE_ITEMS = 7
 
 /**
  * RF-15 / D-129 · Horizontal scrollable number strip with centered petrol pill.
- * Tapping any visible number selects it immediately (±1 is a single tap).
+ * Tapping any visible number selects it immediately (±1 is a single tap),
+ * and dragging emits tactile tick feedback on every rep step.
  */
 export const RepsPicker: React.FC<RepsPickerProps> = ({
   reps,
@@ -26,6 +28,7 @@ export const RepsPicker: React.FC<RepsPickerProps> = ({
   const progTimerRef = useRef<number | null>(null)
   const lastEmittedRepsRef = useRef<number | null>(null)
   const lastRepsRef = useRef(reps)
+  const iosMode = isIOSDevice()
 
   useEffect(() => {
     lastRepsRef.current = reps
@@ -45,6 +48,7 @@ export const RepsPicker: React.FC<RepsPickerProps> = ({
 
   const cellWidth = Math.max(40, viewportWidth / VISIBLE_ITEMS)
   const sidePad = Math.max(0, (viewportWidth - cellWidth) / 2)
+  const maxIndex = Math.max(0, max - min)
 
   const scrollToReps = useCallback(
     (value: number, smooth: boolean) => {
@@ -90,18 +94,61 @@ export const RepsPicker: React.FC<RepsPickerProps> = ({
     }
   }, [])
 
+  const processScrollPosition = useCallback(
+    (scrollLeft: number, fromNativeScroll: boolean) => {
+      if (fromNativeScroll && isProgrammaticRef.current) return
+      if (!fromNativeScroll) {
+        isProgrammaticRef.current = false
+        if (progTimerRef.current !== null) {
+          window.clearTimeout(progTimerRef.current)
+          progTimerRef.current = null
+        }
+      }
+      const idx = Math.round(scrollLeft / cellWidth)
+      const next = Math.min(max, Math.max(min, min + idx))
+      if (next !== lastRepsRef.current) {
+        lastEmittedRepsRef.current = next
+        lastRepsRef.current = next
+        if (fromNativeScroll) hapticSelection()
+        onChange(next)
+      }
+    },
+    [cellWidth, max, min, onChange],
+  )
+
   const handleScroll = useCallback(() => {
-    if (isProgrammaticRef.current) return
     const el = scrollRef.current
     if (!el) return
-    const idx = Math.round(el.scrollLeft / cellWidth)
-    const next = Math.min(max, Math.max(min, min + idx))
-    if (next !== lastRepsRef.current) {
-      lastEmittedRepsRef.current = next
-      lastRepsRef.current = next
+    processScrollPosition(el.scrollLeft, true)
+  }, [processScrollPosition])
+
+  const handleDragScroll = useCallback(
+    (scrollLeft: number) => {
+      processScrollPosition(scrollLeft, false)
+    },
+    [processScrollPosition],
+  )
+
+  const getCurrentIndex = useCallback(
+    () => Math.max(0, Math.min(maxIndex, lastRepsRef.current - min)),
+    [maxIndex, min],
+  )
+
+  const handleOverlayTap = useCallback(
+    (clientX: number) => {
+      const el = scrollRef.current
+      if (!el) return false
+      const rect = el.getBoundingClientRect()
+      const trackX = el.scrollLeft + (clientX - rect.left) - sidePad
+      const idx = Math.max(0, Math.min(maxIndex, Math.floor(trackX / cellWidth)))
+      const next = min + idx
+      if (next === lastRepsRef.current) return false
+      lastEmittedRepsRef.current = null
       onChange(next)
-    }
-  }, [cellWidth, max, min, onChange])
+      return true
+    },
+    [cellWidth, maxIndex, min, onChange, sidePad],
+  )
 
   const numbers = useMemo(() => {
     const arr: number[] = []
@@ -127,6 +174,7 @@ export const RepsPicker: React.FC<RepsPickerProps> = ({
               <button
                 key={value}
                 type="button"
+                data-haptic={iosMode ? 'off' : undefined}
                 className={`reps-picker__item tabular ${
                   dist === 0
                     ? 'reps-picker__item--active'
@@ -149,6 +197,14 @@ export const RepsPicker: React.FC<RepsPickerProps> = ({
           })}
         </div>
       </div>
+      <SliderHapticOverlay
+        scrollRef={scrollRef}
+        stepPx={cellWidth}
+        getCurrentIndex={getCurrentIndex}
+        maxIndex={maxIndex}
+        onScrollPosition={handleDragScroll}
+        onTap={handleOverlayTap}
+      />
     </div>
   )
 }
