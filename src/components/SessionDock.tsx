@@ -164,7 +164,7 @@ export const SessionDock: React.FC<SessionDockProps> = ({
                       aria-hidden="true"
                     />
                   )}
-                  <span>{session.name || 'Sin nombre'}</span>
+                  <span className="session-dock__label">{session.name || 'Sin nombre'}</span>
                 </button>
               )
             })}

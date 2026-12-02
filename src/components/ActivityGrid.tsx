@@ -25,12 +25,21 @@ export const ActivityGrid: React.FC<ActivityGridProps> = ({
   const [waveKey, setWaveKey] = useState(1)
   const todayStart = startOfDay(now)
   const todayKey = dayKey(todayStart)
+  const todayColIdx = weeks.findIndex((week) => week.some((d) => dayKey(d) === todayKey))
 
   useEffect(() => {
-    if (scrollToEnd && scrollRef.current) {
-      scrollRef.current.scrollLeft = scrollRef.current.scrollWidth
+    const scroller = scrollRef.current
+    if (!scrollToEnd || !scroller) return
+    if (todayColIdx >= 0 && todayColIdx < 12) {
+      scroller.scrollLeft = 0
+    } else if (todayColIdx >= 12) {
+      const colSpan = cellSize + spacing
+      const target = (todayColIdx + 2) * colSpan - scroller.clientWidth
+      scroller.scrollLeft = Math.max(0, target)
+    } else {
+      scroller.scrollLeft = scroller.scrollWidth
     }
-  }, [scrollToEnd, weeks.length])
+  }, [scrollToEnd, weeks.length, todayColIdx, cellSize, spacing])
 
   let activeDaysCount = 0
   for (const w of weeks) {
@@ -46,6 +55,7 @@ export const ActivityGrid: React.FC<ActivityGridProps> = ({
       : `${activeDaysCount} días entrenados en ${weeksLabel}`
 
   const totalCols = weeks.length
+  const waveStartCol = totalCols > 14 && todayColIdx >= 12 ? Math.max(0, todayColIdx - 12) : 0
 
   const content = (
     <div
@@ -66,8 +76,8 @@ export const ActivityGrid: React.FC<ActivityGridProps> = ({
             const isToday = key === todayKey
             const isFuture = day > todayStart
             const level = activityLevel(setsMap.get(key))
-            // Diagonal pixel wave propagates cleanly across visible columns (right-biased for 26-week grid)
-            const visibleCol = totalCols > 14 ? Math.max(0, colIdx - (totalCols - 14)) : colIdx
+            // Diagonal pixel wave propagates cleanly across the visible columns
+            const visibleCol = Math.max(0, colIdx - waveStartCol)
             const delayMs = (visibleCol + rowIdx * 0.7) * 18
             return (
               <div

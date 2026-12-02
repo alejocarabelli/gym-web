@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import catalogJson from '../../data/exercises.json'
 import { createEmptyAppData, effectiveWeightStep } from '../../models/types'
-import { activeDaysInWeekOf, activityLevel, buildWeeks, setsPerDay } from '../activity'
+import { activeDaysInWeekOf, activityLevel, buildWeeks, buildWeeksFromStart, setsPerDay } from '../activity'
 import { decideAutoClose } from '../autoClose'
 import { parseAndApplyImport, serializeBackup } from '../backupService'
 import { bestSetOf, isRecordImprovement } from '../bestSet'
@@ -288,6 +288,45 @@ describe('L-04 · Activity grid', () => {
     expect(weeksMon.length).toBe(12)
     expect(weeksMon[11][6]).toBe(localDate(2026, 9, 27, 0, 0))
     expect(activeDaysInWeekOf(sunNight, [workout], true)).toBe(1)
+  })
+
+  it('fills left-to-right from the first workout week and rolls once past the window', () => {
+    const wed = localDate(2026, 12, 2, 12, 0) // Wed Dec 2 (Mon Nov 30 week)
+    const makeW = (ts: number, id: string) => ({
+      id,
+      startedAt: ts,
+      endedAt: ts + 1000,
+      sessionName: 'A',
+      sourceSessionId: null,
+      restEndsAt: null,
+      isManualEntry: false,
+      exercises: [
+        {
+          id: `p-${id}`,
+          order: 0,
+          restSeconds: 90,
+          exerciseId: 'e1',
+          sets: [{ id: `s-${id}`, order: 0, weightKg: 40, reps: 10, isCompleted: true, completedAt: ts }],
+        },
+      ],
+    })
+
+    // First week: column 0 is this week (Mon Nov 30), extending 12 weeks forward
+    const wk1 = buildWeeksFromStart(12, wed, true, [makeW(wed, 'w1')])
+    expect(wk1.length).toBe(12)
+    expect(dayKey(wk1[0][0])).toBe('2026-11-30')
+    expect(dayKey(wk1[0][2])).toBe('2026-12-02')
+
+    // 4 weeks in: column 0 stays first workout week (Mon Nov 9), today sits at column 3
+    const threeWeeksEarlier = localDate(2026, 11, 10, 12, 0)
+    const wk4 = buildWeeksFromStart(12, wed, true, [makeW(threeWeeksEarlier, 'w0'), makeW(wed, 'w1')])
+    expect(dayKey(wk4[0][0])).toBe('2026-11-09')
+    expect(dayKey(wk4[3][2])).toBe('2026-12-02')
+
+    // 15 weeks in (>12): rolls cleanly so today lands in column 11
+    const fifteenWeeksEarlier = localDate(2026, 8, 19, 12, 0)
+    const wk15 = buildWeeksFromStart(12, wed, true, [makeW(fifteenWeeksEarlier, 'wold'), makeW(wed, 'w1')])
+    expect(dayKey(wk15[11][2])).toBe('2026-12-02')
   })
 })
 

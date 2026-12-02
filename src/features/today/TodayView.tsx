@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react'
-import { activeDaysInWeekOf, buildWeeks, setsPerDay } from '../../services/activity'
+import { activeDaysInWeekOf, buildWeeksFromStart, setsPerDay } from '../../services/activity'
 import { isSameDay, startOfWeek } from '../../services/calendar'
 import { formatDuration, formatElapsed, formatVolume } from '../../services/format'
 import { suggestNextSession } from '../../services/nextSession'
@@ -141,8 +141,8 @@ export const TodayView: React.FC = () => {
   }, [activeRoutine, sessions, selectedSessionId, suggested])
 
   const weeks = useMemo(
-    () => buildWeeks(12, now, weekStartsOnMonday),
-    [now, weekStartsOnMonday],
+    () => buildWeeksFromStart(12, now, weekStartsOnMonday, data.workouts),
+    [now, weekStartsOnMonday, data.workouts],
   )
   const setsMap = useMemo(() => setsPerDay(data.workouts), [data.workouts])
   const weekDone = useMemo(

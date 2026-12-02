@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react'
-import { buildWeeks, countedWorkouts, setsPerDay } from '../../services/activity'
+import { buildWeeksFromStart, countedWorkouts, setsPerDay } from '../../services/activity'
 import { formatDay } from '../../services/format'
 import { computeStreak } from '../../services/streak'
 import { completedSetsOfWorkout } from '../../services/workoutService'
@@ -38,8 +38,8 @@ export const ProgressView: React.FC = () => {
   )
 
   const weeks = useMemo(
-    () => buildWeeks(26, now, weekStartsOnMonday),
-    [now, weekStartsOnMonday],
+    () => buildWeeksFromStart(26, now, weekStartsOnMonday, data.workouts),
+    [now, weekStartsOnMonday, data.workouts],
   )
   const setsMap = useMemo(() => setsPerDay(data.workouts), [data.workouts])
   const streak = useMemo(

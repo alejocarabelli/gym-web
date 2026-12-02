@@ -57,6 +57,48 @@ export function buildWeeks(
   return weeks
 }
 
+const WEEK_MS = 7 * 24 * 60 * 60 * 1000
+
+/**
+ * Generate `count` weeks filling left-to-right starting from the user's first recorded workout week.
+ * - While elapsed weeks < `count` (e.g., weeks 1–12 on Hoy), column 0 is the first week and columns
+ *   fill progressively left-to-right.
+ * - Once elapsed weeks >= `count`, rolls forward smoothly so the latest `count` weeks end at `now`.
+ */
+export function buildWeeksFromStart(
+  count: number,
+  now: number,
+  weekStartsOnMonday: boolean,
+  workouts: Workout[],
+): number[][] {
+  const thisWeek = startOfWeek(now, weekStartsOnMonday)
+  const counted = countedWorkouts(workouts)
+
+  let startWeek = thisWeek
+  if (counted.length > 0) {
+    let earliest = counted[0].startedAt
+    for (let i = 1; i < counted.length; i++) {
+      if (counted[i].startedAt < earliest) earliest = counted[i].startedAt
+    }
+    const firstWeek = startOfWeek(earliest, weekStartsOnMonday)
+    if (firstWeek < thisWeek) {
+      const elapsedWeeks = Math.round((thisWeek - firstWeek) / WEEK_MS)
+      startWeek = elapsedWeeks < count ? firstWeek : addWeeks(thisWeek, -(count - 1))
+    }
+  }
+
+  const weeks: number[][] = []
+  for (let i = 0; i < count; i++) {
+    const weekStart = addWeeks(startWeek, i)
+    const days: number[] = []
+    for (let d = 0; d < 7; d++) {
+      days.push(addDays(weekStart, d))
+    }
+    weeks.push(days)
+  }
+  return weeks
+}
+
 /** 0 = inactive, 1 = 1-10 sets, 2 = 11-20 sets, 3 = 21+ sets (L-04, D-120). */
 export function activityLevel(sets: number | undefined): 0 | 1 | 2 | 3 {
   if (!sets || sets <= 0) return 0
