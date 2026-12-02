@@ -177,7 +177,22 @@
   opacity: 0.6;
 }
 
-/* Bottom Floating Liquid Glass Tab Bar */
+/* Bottom Floating Liquid Glass Tab Bar with Sliding Refracting Lens */
+.app-main {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.tab-stage {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
 .tab-bar-wrap {
   position: fixed;
   left: 0;
@@ -191,6 +206,7 @@
 }
 
 .tab-bar {
+  position: relative;
   pointer-events: auto;
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -203,9 +219,52 @@
   -webkit-backdrop-filter: var(--glass-blur);
   border: 1px solid var(--glass-border);
   box-shadow: var(--glass-shadow);
+  touch-action: none;
+  transition: transform 240ms var(--spring);
+}
+
+.tab-bar--dragging {
+  transform: scale(1.018);
+}
+
+.tab-bar__lens {
+  position: absolute;
+  top: 5px;
+  left: 5px;
+  height: 52px;
+  border-radius: 28px;
+  background: var(--glass-pill-active);
+  border: 1px solid var(--rim-border);
+  box-shadow:
+    inset 0 1.5px 0 var(--rim-top),
+    inset 0 -1px 0 var(--rim-bottom),
+    0 4px 14px rgba(0, 0, 0, 0.09);
+  pointer-events: none;
+  z-index: 1;
+  will-change: transform;
+  transition:
+    transform 400ms cubic-bezier(0.28, 1.32, 0.42, 1),
+    box-shadow 220ms ease,
+    background 220ms ease;
+}
+
+.tab-bar__lens--dragging {
+  transition: box-shadow 140ms ease, background 140ms ease;
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.95),
+    0 8px 22px rgba(var(--accent-rgb), 0.24),
+    0 2px 8px rgba(0, 0, 0, 0.14);
+}
+
+.tab-bar__lens--morphing {
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.92),
+    0 6px 18px rgba(var(--accent-rgb), 0.18);
 }
 
 .tab-item {
+  position: relative;
+  z-index: 2;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -217,17 +276,35 @@
   font-size: 11px;
   font-weight: 650;
   letter-spacing: 0.01em;
-  transition: color var(--dur-fast), background var(--dur-fast), box-shadow var(--dur-fast), transform var(--dur-fast) var(--spring);
+  transition: color 220ms ease, transform 180ms var(--spring);
 }
 
 .tab-item:active {
-  transform: scale(0.94);
+  transform: scale(0.92);
+}
+
+.tab-item__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 320ms cubic-bezier(0.28, 1.4, 0.42, 1);
+}
+
+.tab-item__label {
+  transition: transform 240ms var(--spring), opacity 200ms ease;
 }
 
 .tab-item--active {
   color: var(--accent);
-  background: var(--glass-pill-active);
-  box-shadow: inset 0 1px 0 var(--rim-top), 0 2px 8px rgba(0, 0, 0, 0.06);
+}
+
+.tab-item--active .tab-item__icon {
+  animation: tabIconPop 420ms cubic-bezier(0.28, 1.45, 0.42, 1);
+  transform: translateY(-1px) scale(1.06);
+}
+
+.tab-item--active .tab-item__label {
+  transform: translateY(-0.5px);
 }
 
 /* Floating Primary CTA above Tab Bar (D-119, RNF-06) */
@@ -1998,6 +2075,81 @@
   }
 }
 
+@keyframes tabIconPop {
+  0% {
+    transform: translateY(0) scale(0.84);
+  }
+  45% {
+    transform: translateY(-3px) scale(1.2);
+  }
+  75% {
+    transform: translateY(0) scale(0.97);
+  }
+  100% {
+    transform: translateY(-1px) scale(1.06);
+  }
+}
+
+@keyframes tabFromRight {
+  from {
+    opacity: 0;
+    transform: translate3d(18px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes tabFromLeft {
+  from {
+    opacity: 0;
+    transform: translate3d(-18px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes navPushIn {
+  from {
+    opacity: 0;
+    transform: translate3d(26px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes ctaRise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.anim-tab-from-right {
+  animation: tabFromRight 260ms var(--spring);
+}
+
+.anim-tab-from-left {
+  animation: tabFromLeft 260ms var(--spring);
+}
+
+.anim-push-in {
+  animation: navPushIn 250ms var(--spring);
+}
+
+.floating-cta-inner {
+  animation: ctaRise 280ms var(--spring);
+}
+
 .json-textarea {
   width: 100%;
   min-height: 180px;
@@ -2022,6 +2174,11 @@
   .set-row__check--done svg,
   .anim-card-swap,
   .anim-expand-in,
+  .anim-tab-from-right,
+  .anim-tab-from-left,
+  .anim-push-in,
+  .floating-cta-inner,
+  .tab-item--active .tab-item__icon,
   .summary-screen__icon,
   .workout-cover,
   .sheet-panel,
@@ -2029,5 +2186,9 @@
   .rest-timer,
   .set-row__trophy {
     animation: fadeIn 150ms linear !important;
+  }
+
+  .tab-bar__lens {
+    transition: transform 140ms linear !important;
   }
 }

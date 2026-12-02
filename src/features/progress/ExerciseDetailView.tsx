@@ -44,7 +44,7 @@ export const ExerciseDetailView: React.FC<ExerciseDetailViewProps> = ({
   const usesWeight = loadMeta.usesWeight
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
+    <div className="anim-push-in" style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
       <header className="nav-bar">
         <div className="nav-bar__left">
           <button type="button" className="back-btn" onClick={onBack}>

@@ -420,7 +420,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ open, onClose }) => 
                 }}
               >
                 <span className="list-row__title">Actualizar aplicación</span>
-                <span className="list-row__trailing tabular">v3 · Liquid Glass</span>
+                <span className="list-row__trailing tabular">v4 · Liquid Glass</span>
               </button>
             </div>
           </div>
