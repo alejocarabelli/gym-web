@@ -1,4 +1,5 @@
 import React, { useEffect, useLayoutEffect, useRef } from 'react'
+import { unlockAudio } from '../services/audioFeedback'
 import { isIOSDevice } from '../services/haptics'
 
 /**
@@ -217,6 +218,7 @@ export const SliderHapticOverlay: React.FC<SliderHapticOverlayProps> = ({
       const scrollEl = scrollRef.current
       if (!touch || !scrollEl) return
 
+      unlockAudio()
       cancelMomentum()
       if (resetTimerId !== null) {
         window.clearTimeout(resetTimerId)

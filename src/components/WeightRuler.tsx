@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { playDetentTick, unlockAudio } from '../services/audioFeedback'
 import { hapticSelection } from '../services/haptics'
 import { formatWeight, formatWeightSpoken } from '../services/format'
 import { cleanWeight, roundWeight, rulerExtent } from '../services/weightRange'
@@ -190,6 +191,7 @@ export const WeightRuler: React.FC<WeightRulerProps> = ({
         lastEmittedWeightRef.current = nextWeight
         lastWeightRef.current = nextWeight
         if (fromNativeScroll) hapticSelection()
+        playDetentTick(1)
         onChange(nextWeight)
       }
       if (idx > tickCount - 20) {
@@ -218,13 +220,17 @@ export const WeightRuler: React.FC<WeightRulerProps> = ({
   )
 
   const stepDown = useCallback(() => {
+    unlockAudio()
     hapticSelection()
+    playDetentTick(0.92)
     lastEmittedWeightRef.current = null
     onChange(roundWeight(lastWeightRef.current - safeStep, safeStep))
   }, [onChange, safeStep])
 
   const stepUp = useCallback(() => {
+    unlockAudio()
     hapticSelection()
+    playDetentTick(1.06)
     lastEmittedWeightRef.current = null
     onChange(roundWeight(lastWeightRef.current + safeStep, safeStep))
   }, [onChange, safeStep])

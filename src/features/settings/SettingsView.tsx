@@ -1,5 +1,11 @@
 import React, { useMemo, useRef, useState } from 'react'
 import { LIMITS } from '../../models/types'
+import {
+  isTactileSoundEnabled,
+  playDetentTick,
+  setTactileSoundEnabled,
+  unlockAudio,
+} from '../../services/audioFeedback'
 import { parseAndApplyImport, serializeBackup } from '../../services/backupService'
 import { startOfWeek } from '../../services/calendar'
 import { formatClock, formatSpokenDuration } from '../../services/format'
@@ -32,6 +38,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ open, onClose }) => 
   const [subpage, setSubpage] = useState<'main' | 'archived' | 'paste'>('main')
   const [pasteText, setPasteText] = useState('')
   const [notice, setNotice] = useState<string | null>(null)
+  const [tactileSound, setTactileSound] = useState(() => isTactileSoundEnabled())
   const fileInputRef = useRef<HTMLInputElement | null>(null)
 
   const weekStartsOnMonday = data.preferences.weekStartsOnMonday
@@ -402,6 +409,30 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ open, onClose }) => 
               <button
                 type="button"
                 className="list-row list-row--interactive"
+                aria-pressed={tactileSound}
+                onClick={() => {
+                  const next = !tactileSound
+                  setTactileSound(next)
+                  setTactileSoundEnabled(next)
+                  hapticSelection()
+                  if (next) {
+                    unlockAudio()
+                    playDetentTick(1.06)
+                  }
+                }}
+              >
+                <div className="list-row__main">
+                  <span className="list-row__title">Sonido táctil en sliders</span>
+                  <span className="list-row__subtitle">Micro-clic mecánico al mover peso y reps</span>
+                </div>
+                <span className="list-row__trailing">
+                  {tactileSound ? 'Activado' : 'Desactivado'}
+                </span>
+              </button>
+
+              <button
+                type="button"
+                className="list-row list-row--interactive"
                 onClick={() => {
                   hapticSelection()
                   showToast('Vibración enviada · Activá "Hápticos del sistema" en iPhone si no la sentiste')
@@ -432,7 +463,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ open, onClose }) => 
                 }}
               >
                 <span className="list-row__title">Actualizar aplicación</span>
-                <span className="list-row__trailing tabular">v11 · Liquid Glass</span>
+                <span className="list-row__trailing tabular">v12 · Studio Glass</span>
               </button>
             </div>
           </div>

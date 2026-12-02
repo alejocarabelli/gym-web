@@ -260,6 +260,7 @@ export const WorkoutView: React.FC<WorkoutViewProps> = ({ workoutId }) => {
       {workout.restEndsAt !== null && (
         <RestTimerBar
           endsAt={workout.restEndsAt}
+          totalSeconds={currentExercise?.restSeconds ?? data.preferences.defaultRestSeconds}
           onAdjust={(delta) => {
             hapticSelection()
             commit((prev) => adjustWorkoutRest(prev, workout.id, delta))

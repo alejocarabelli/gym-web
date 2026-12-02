@@ -4,6 +4,7 @@
 
 .app-shell {
   position: relative;
+  isolation: isolate;
   display: flex;
   flex-direction: column;
   height: 100%;
@@ -12,6 +13,23 @@
   margin: 0 auto;
   background: var(--ambient-canvas);
   overflow: hidden;
+}
+
+/* Luminous Alloy anodized micro-grain strictly behind frosted cards (clean, no wavy lines),
+   masked smoothly to 0% at y=0 so the iOS status bar seam stays 0-delta continuous. */
+.app-shell::before,
+.workout-cover::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image: var(--backdrop-grain);
+  background-repeat: repeat;
+  background-size: 160px 160px;
+  opacity: var(--backdrop-opacity);
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, transparent 4%, #000 18%, #000 100%);
+  mask-image: linear-gradient(180deg, transparent 0%, transparent 4%, #000 18%, #000 100%);
 }
 
 @media (min-width: 560px) {
@@ -131,8 +149,8 @@
   color: var(--text-primary);
   border: 1px solid var(--rim-border);
   box-shadow: var(--card-shadow);
-  backdrop-filter: var(--card-blur);
   -webkit-backdrop-filter: var(--card-blur);
+  backdrop-filter: var(--card-blur);
 }
 
 .icon-btn--prominent {
@@ -216,8 +234,8 @@
   padding: 5px;
   border-radius: 34px;
   background: var(--glass-bg);
-  backdrop-filter: var(--glass-blur);
   -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
   border: 1px solid var(--glass-border);
   box-shadow: var(--glass-shadow);
   touch-action: none;
@@ -331,6 +349,8 @@
 }
 
 .btn-primary {
+  position: relative;
+  overflow: hidden;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -346,18 +366,85 @@
   letter-spacing: -0.01em;
   border: 1px solid var(--glass-accent-border);
   box-shadow: var(--glass-accent-shadow);
-  backdrop-filter: var(--glass-blur);
   -webkit-backdrop-filter: var(--glass-blur);
-  transition: transform var(--dur-fast) var(--spring), filter var(--dur-fast), opacity var(--dur-fast);
+  backdrop-filter: var(--glass-blur);
+  transition:
+    transform var(--dur-fast) var(--spring),
+    box-shadow 220ms var(--spring),
+    filter var(--dur-fast),
+    opacity var(--dur-fast);
+}
+
+/* Liquid Glass touch-point specular light (blooms directly under finger via buttonFX.ts) */
+.btn-primary::before,
+.icon-btn--prominent::before,
+.rest-timer__skip::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 0;
+  background: radial-gradient(
+    circle 125px at var(--press-x, 50%) var(--press-y, 50%),
+    rgba(255, 255, 255, 0.44) 0%,
+    rgba(166, 236, 250, 0.2) 40%,
+    transparent 72%
+  );
+  opacity: 0;
+  transition: opacity 240ms var(--spring);
+}
+
+/* Liquid Glass upper optical meniscus catchlight */
+.btn-primary::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.22) 0%,
+    rgba(255, 255, 255, 0.06) 28%,
+    transparent 52%,
+    rgba(0, 0, 0, 0.08) 100%
+  );
+}
+
+.icon-btn--prominent,
+.rest-timer__skip {
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-primary[data-fx-pressed='true']::before,
+.icon-btn--prominent[data-fx-pressed='true']::before,
+.rest-timer__skip[data-fx-pressed='true']::before {
+  opacity: 1;
+}
+
+@media (hover: hover) {
+  .btn-primary:hover:not(:disabled),
+  .icon-btn--prominent:hover:not(:disabled) {
+    box-shadow: var(--glass-accent-backlit);
+  }
 }
 
 .btn-primary--solid {
   min-height: 56px;
 }
 
-.btn-primary:active:not(:disabled) {
-  transform: scale(0.97);
-  filter: brightness(0.94);
+.btn-primary:active:not(:disabled),
+.btn-primary[data-fx-pressed='true']:not(:disabled) {
+  transform: scale(0.974);
+  box-shadow: var(--glass-accent-backlit);
+  filter: brightness(1.04);
+}
+
+.icon-btn--prominent[data-fx-pressed='true']:not(:disabled),
+.rest-timer__skip[data-fx-pressed='true']:not(:disabled) {
+  box-shadow: var(--glass-accent-backlit);
 }
 
 .btn-glass-circle {
@@ -372,8 +459,8 @@
   color: var(--text-primary);
   border: 1px solid var(--glass-border);
   box-shadow: var(--glass-shadow);
-  backdrop-filter: var(--glass-blur);
   -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
   transition: transform var(--dur-fast) var(--spring);
 }
 
@@ -395,8 +482,8 @@
   font-weight: 650;
   border: 1px solid var(--rim-border);
   box-shadow: var(--card-shadow);
-  backdrop-filter: var(--card-blur);
   -webkit-backdrop-filter: var(--card-blur);
+  backdrop-filter: var(--card-blur);
   transition: transform var(--dur-fast) var(--spring);
 }
 
@@ -406,13 +493,14 @@
 
 /* Sculptural Frosted Liquid Glass Cards & Grouped Lists */
 .card {
+  position: relative;
   background: var(--card-gradient);
   border-radius: var(--radius-xl);
   padding: 20px;
   border: 1px solid var(--rim-border);
   box-shadow: var(--card-shadow);
-  backdrop-filter: var(--card-blur);
   -webkit-backdrop-filter: var(--card-blur);
+  backdrop-filter: var(--card-blur);
 }
 
 .card--compact {
@@ -474,8 +562,8 @@
   border-radius: var(--radius-lg);
   border: 1px solid var(--rim-border);
   box-shadow: var(--card-shadow);
-  backdrop-filter: var(--card-blur);
   -webkit-backdrop-filter: var(--card-blur);
+  backdrop-filter: var(--card-blur);
   overflow: hidden;
 }
 
@@ -577,8 +665,8 @@
   background: var(--card-gradient);
   border: 1px solid rgba(var(--accent-rgb), 0.3);
   box-shadow: var(--card-shadow);
-  backdrop-filter: var(--card-blur);
   -webkit-backdrop-filter: var(--card-blur);
+  backdrop-filter: var(--card-blur);
   margin-bottom: 16px;
 }
 
@@ -675,6 +763,7 @@
 .activity-grid {
   display: inline-flex;
   align-items: flex-start;
+  cursor: pointer;
 }
 
 .activity-grid__col {
@@ -685,6 +774,25 @@
 .activity-grid__cell {
   border-radius: 3px;
   transition: background var(--dur-fast);
+}
+
+.activity-grid--wave .activity-grid__cell {
+  animation: pixelTileWave 520ms var(--spring) var(--wave-delay, 0ms) both;
+}
+
+@keyframes pixelTileWave {
+  0% {
+    transform: scale(1);
+    filter: brightness(1);
+  }
+  40% {
+    transform: scale(1.16);
+    filter: brightness(1.42);
+  }
+  100% {
+    transform: scale(1);
+    filter: brightness(1);
+  }
 }
 
 .activity-grid__cell--0 {
@@ -771,8 +879,8 @@
   font-weight: 600;
   border: 1px solid var(--rim-border);
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.06), inset 0 1px 0 var(--rim-top);
-  backdrop-filter: var(--card-blur);
   -webkit-backdrop-filter: var(--card-blur);
+  backdrop-filter: var(--card-blur);
   transition: transform var(--dur-fast) var(--spring), background var(--dur-fast), color var(--dur-fast);
 }
 
@@ -881,8 +989,8 @@
   background: var(--card-gradient);
   border: 1px solid var(--rim-border);
   box-shadow: var(--card-shadow);
-  backdrop-filter: var(--card-blur);
   -webkit-backdrop-filter: var(--card-blur);
+  backdrop-filter: var(--card-blur);
   color: var(--accent);
   display: flex;
   align-items: center;
@@ -924,11 +1032,13 @@
   position: fixed;
   inset: 0;
   z-index: 50;
+  isolation: isolate;
   display: flex;
   flex-direction: column;
   background: var(--ambient-canvas);
   max-width: 520px;
   margin: 0 auto;
+  overflow: hidden;
   animation: slideUp var(--dur-med) var(--spring);
 }
 
@@ -1008,8 +1118,8 @@
   border-radius: var(--radius-lg);
   border: 1px solid var(--rim-border);
   box-shadow: var(--card-shadow);
-  backdrop-filter: var(--card-blur);
   -webkit-backdrop-filter: var(--card-blur);
+  backdrop-filter: var(--card-blur);
   padding: 6px;
   display: flex;
   flex-direction: column;
@@ -1017,6 +1127,8 @@
 }
 
 .set-row {
+  position: relative;
+  overflow: hidden;
   display: flex;
   align-items: center;
   gap: 4px;
@@ -1147,12 +1259,13 @@
 
 /* Active Set Editor Frosted Glass Card (D-129) */
 .editor-card {
+  position: relative;
   background: var(--card-gradient);
   border-radius: var(--radius-xl);
   border: 1px solid var(--rim-border);
   box-shadow: var(--card-shadow);
-  backdrop-filter: var(--card-blur);
   -webkit-backdrop-filter: var(--card-blur);
+  backdrop-filter: var(--card-blur);
   padding: 18px 14px 16px;
   display: flex;
   flex-direction: column;
@@ -1215,13 +1328,15 @@
 }
 
 .circle-step-btn {
+  position: relative;
+  overflow: hidden;
   width: 44px;
   height: 44px;
   flex-shrink: 0;
   border-radius: 50%;
-  background: var(--bg-fill-tertiary);
+  background: var(--knob-bg);
   border: 1px solid var(--rim-border);
-  box-shadow: inset 0 1px 0 var(--rim-top), 0 2px 6px rgba(0, 0, 0, 0.05);
+  box-shadow: var(--knob-shadow);
   color: var(--accent);
   display: inline-flex;
   align-items: center;
@@ -1230,18 +1345,27 @@
   -webkit-user-select: none;
   -webkit-touch-callout: none;
   touch-action: manipulation;
-  transition: transform var(--dur-fast) var(--spring), background var(--dur-fast);
+  transition:
+    transform var(--dur-fast) var(--spring),
+    box-shadow var(--dur-fast),
+    background var(--dur-fast);
 }
 
-.circle-step-btn:active:not(:disabled) {
-  transform: scale(0.89);
-  background: var(--bg-fill-secondary);
+.circle-step-btn:active:not(:disabled),
+.circle-step-btn[data-fx-pressed='true']:not(:disabled) {
+  transform: scale(0.9);
+  box-shadow: var(--knob-shadow-pressed);
 }
 
 .weight-ruler__viewport {
   position: relative;
-  height: 64px;
+  height: 66px;
   width: 100%;
+  border-radius: 16px;
+  background: var(--dial-track-bg);
+  border: 1px solid var(--separator);
+  box-shadow: var(--dial-track-shadow);
+  overflow: hidden;
   user-select: none;
   -webkit-user-select: none;
 }
@@ -1249,15 +1373,30 @@
 .weight-ruler__needle {
   position: absolute;
   left: 50%;
-  top: 2px;
+  top: 4px;
   transform: translateX(-50%);
-  width: 4px;
+  width: 3.5px;
   height: 36px;
   border-radius: 99px;
-  background: var(--accent);
-  box-shadow: 0 0 10px rgba(var(--accent-rgb), 0.45);
+  background: linear-gradient(180deg, #a8eaf8 0%, var(--accent) 45%, var(--accent) 100%);
+  box-shadow:
+    0 0 12px rgba(var(--accent-rgb), 0.58),
+    0 1px 2px rgba(0, 0, 0, 0.35);
   pointer-events: none;
   z-index: 3;
+}
+
+.weight-ruler__needle::before {
+  content: '';
+  position: absolute;
+  top: -3px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 7px;
+  height: 4px;
+  border-radius: 2px;
+  background: #d8f6fc;
+  box-shadow: 0 0 8px rgba(var(--accent-rgb), 0.75);
 }
 
 .weight-ruler__scroll {
@@ -1285,8 +1424,8 @@
 .weight-ruler__tick {
   flex-shrink: 0;
   width: 16px;
-  height: 64px;
-  padding-top: 8px;
+  height: 66px;
+  padding-top: 9px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1320,16 +1459,16 @@
 }
 
 /* ==========================================================================
-   RepsPicker (D-129 — Sculptural Snap Pill Strip)
+   RepsPicker (D-129 — Sculptural Machined Snap Pill Strip)
    ========================================================================== */
 .reps-picker {
   position: relative;
   height: 48px;
   width: 100%;
   border-radius: var(--radius-pill);
-  background: var(--bg-fill-tertiary);
+  background: var(--dial-track-bg);
   border: 1px solid var(--separator);
-  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.06);
+  box-shadow: var(--dial-track-shadow);
   overflow: hidden;
   user-select: none;
   -webkit-user-select: none;
@@ -1399,12 +1538,13 @@
 
 /* Completed Exercise Card */
 .exercise-done-card {
+  position: relative;
   background: var(--card-gradient);
   border-radius: var(--radius-xl);
   border: 1px solid var(--rim-border);
   box-shadow: var(--card-shadow);
-  backdrop-filter: var(--card-blur);
   -webkit-backdrop-filter: var(--card-blur);
+  backdrop-filter: var(--card-blur);
   padding: 20px 16px;
   display: flex;
   flex-direction: column;
@@ -1432,6 +1572,8 @@
 }
 
 .rest-timer {
+  position: relative;
+  overflow: hidden;
   pointer-events: auto;
   display: inline-flex;
   align-items: center;
@@ -1439,14 +1581,51 @@
   padding: 8px 10px 8px 10px;
   border-radius: var(--radius-pill);
   background: var(--glass-bg);
-  backdrop-filter: var(--glass-blur);
   -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
   border: 1px solid var(--glass-border);
   box-shadow: var(--glass-shadow);
   animation: slideUp 220ms var(--spring);
 }
 
+/* Live Liquid Glass progress fill draining inside the rest capsule */
+.rest-timer__liquid {
+  position: absolute;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: var(--liquid-fill-bg);
+  border-right: 1.5px solid var(--liquid-edge);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24);
+  transition: width 220ms linear;
+}
+
+.rest-timer__liquid::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: -1px;
+  bottom: 0;
+  width: 14px;
+  background: linear-gradient(90deg, transparent 0%, rgba(180, 240, 252, 0.28) 100%);
+  animation: liquidPulse 2.4s ease-in-out infinite;
+}
+
+@keyframes liquidPulse {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 0.95;
+  }
+}
+
 .rest-timer__adj {
+  position: relative;
+  z-index: 1;
   min-width: 44px;
   min-height: 44px;
   border-radius: var(--radius-pill);
@@ -1460,6 +1639,8 @@
 }
 
 .rest-timer__clock {
+  position: relative;
+  z-index: 1;
   font-size: 32px;
   font-weight: 740;
   letter-spacing: -0.02em;
@@ -1469,6 +1650,9 @@
 }
 
 .rest-timer__skip {
+  position: relative;
+  z-index: 1;
+  overflow: hidden;
   min-height: 42px;
   padding: 0 18px;
   border-radius: var(--radius-pill);
@@ -1486,12 +1670,14 @@
 
 /* Workout Summary */
 .summary-screen {
+  position: relative;
+  overflow: hidden;
   flex: 1;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   padding: calc(36px + var(--safe-top)) 24px calc(24px + var(--safe-bottom));
-  background: var(--ambient-canvas);
+  background: transparent;
 }
 
 .summary-screen__body {
@@ -1598,8 +1784,8 @@
   inset: 0;
   z-index: 80;
   background: rgba(6, 10, 14, 0.56);
-  backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
   display: flex;
   align-items: flex-end;
   justify-content: center;
@@ -1620,8 +1806,8 @@
   max-width: 520px;
   max-height: calc(100dvh - max(16px, var(--safe-top)) - 12px);
   background: var(--sheet-bg);
-  backdrop-filter: var(--glass-blur);
   -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
   border-top: 1px solid var(--glass-border);
   border-left: 1px solid var(--rim-border);
   border-right: 1px solid var(--rim-border);
@@ -1697,8 +1883,8 @@
 
 .action-sheet__group {
   background: var(--sheet-surface-bg);
-  backdrop-filter: var(--glass-blur);
   -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
   border: 1px solid var(--glass-border);
   box-shadow: var(--glass-shadow);
   border-radius: 22px;
@@ -1753,8 +1939,8 @@
 .action-sheet__btn--cancel {
   font-weight: 700;
   background: var(--sheet-surface-bg);
-  backdrop-filter: var(--glass-blur);
   -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
   border: 1px solid var(--glass-border);
   box-shadow: var(--glass-shadow);
   border-radius: 22px;
@@ -1920,8 +2106,8 @@
 .modal-dialog {
   width: min(320px, calc(100% - 32px));
   background: var(--sheet-surface-bg);
-  backdrop-filter: var(--glass-blur);
   -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
   border: 1px solid var(--glass-border);
   border-radius: 24px;
   overflow: hidden;
@@ -2352,6 +2538,28 @@
   .numeric-slot--down::before {
     display: none !important;
   }
+
+  .activity-grid--wave .activity-grid__cell,
+  .rest-timer__liquid::after {
+    animation: none !important;
+  }
+}
+
+/* UX Pilot Labs–inspired Pixel Wave overlay component */
+.pixel-wave-clip {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 6;
+}
+
+.pixel-wave-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
 }
 
 /* iOS 26.5+ direct-tap native switch haptic overlay guard for disabled controls */

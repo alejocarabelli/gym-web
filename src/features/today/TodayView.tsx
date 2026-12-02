@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react'
+import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { activeDaysInWeekOf, buildWeeks, setsPerDay } from '../../services/activity'
 import { startOfWeek } from '../../services/calendar'
 import { formatElapsed } from '../../services/format'
@@ -26,6 +26,7 @@ import {
   IconStopwatch,
 } from '../../components/Icons'
 import { InstallBanner } from '../../components/InstallBanner'
+import { PixelWaveOverlay, type PixelWaveOrigin } from '../../components/PixelWaveOverlay'
 import { ActionSheet } from '../../components/Sheet'
 
 /**
@@ -42,6 +43,11 @@ export const TodayView: React.FC = () => {
   } = useApp()
 
   const [selectedSessionId, setSelectedSessionId] = useState<string | null>(null)
+  const [sessionWave, setSessionWave] = useState<{ key: number; origin: PixelWaveOrigin }>({
+    key: 0,
+    origin: { x: 0.35, y: 0.96 },
+  })
+  const sessionCardRef = useRef<HTMLElement | null>(null)
   const [now, setNow] = useState(() => Date.now())
   const [freeMenuOpen, setFreeMenuOpen] = useState(false)
   const [activeMenuOpen, setActiveMenuOpen] = useState(false)
@@ -207,45 +213,55 @@ export const TodayView: React.FC = () => {
           ) : activeRoutine && selectedSession ? (
             <>
               <section
-                key={selectedSession.id}
-                className="card anim-card-swap"
+                ref={sessionCardRef}
+                className="card"
                 aria-label={`Sesión ${selectedSession.name}`}
               >
-                <div className="session-card__header">
-                  <h2 className="session-card__title">
-                    {selectedSession.name || 'Sin nombre'}
-                  </h2>
-                  {suggested?.id === selectedSession.id && (
-                    <span
-                      style={{ color: 'var(--accent)', display: 'inline-flex' }}
-                      aria-label="Toca hoy"
-                    >
-                      <IconArrowRightCircleFill size={24} />
-                    </span>
+                <PixelWaveOverlay
+                  triggerKey={sessionWave.key}
+                  durationMs={820}
+                  pixelSize={4.5}
+                  direction="from-origin"
+                  origin={sessionWave.origin}
+                  variant="card"
+                />
+                <div key={selectedSession.id} className="anim-card-swap">
+                  <div className="session-card__header">
+                    <h2 className="session-card__title">
+                      {selectedSession.name || 'Sin nombre'}
+                    </h2>
+                    {suggested?.id === selectedSession.id && (
+                      <span
+                        style={{ color: 'var(--accent)', display: 'inline-flex' }}
+                        aria-label="Toca hoy"
+                      >
+                        <IconArrowRightCircleFill size={24} />
+                      </span>
+                    )}
+                  </div>
+
+                  {orderedPlannedExercises(selectedSession).length === 0 ? (
+                    <p className="list-row__subtitle" style={{ margin: 0 }}>
+                      Sin ejercicios
+                    </p>
+                  ) : (
+                    <div className="session-card__exercises">
+                      {orderedPlannedExercises(selectedSession).map((planned) => {
+                        const ex = planned.exerciseId
+                          ? exerciseById.get(planned.exerciseId)
+                          : undefined
+                        return (
+                          <div key={planned.id} className="session-card__row">
+                            <span>{ex?.name ?? 'Ejercicio borrado'}</span>
+                            <span className="session-card__target tabular">
+                              {planned.targetSets} × {planned.targetReps}
+                            </span>
+                          </div>
+                        )
+                      })}
+                    </div>
                   )}
                 </div>
-
-                {orderedPlannedExercises(selectedSession).length === 0 ? (
-                  <p className="list-row__subtitle" style={{ margin: 0 }}>
-                    Sin ejercicios
-                  </p>
-                ) : (
-                  <div className="session-card__exercises">
-                    {orderedPlannedExercises(selectedSession).map((planned) => {
-                      const ex = planned.exerciseId
-                        ? exerciseById.get(planned.exerciseId)
-                        : undefined
-                      return (
-                        <div key={planned.id} className="session-card__row">
-                          <span>{ex?.name ?? 'Ejercicio borrado'}</span>
-                          <span className="session-card__target tabular">
-                            {planned.targetSets} × {planned.targetReps}
-                          </span>
-                        </div>
-                      )
-                    })}
-                  </div>
-                )}
               </section>
 
               {sessions.length > 1 && (
@@ -257,8 +273,17 @@ export const TodayView: React.FC = () => {
                         key={session.id}
                         type="button"
                         className="chip"
-                        onClick={() => {
+                        onClick={(e) => {
                           hapticSelection()
+                          const cardRect = sessionCardRef.current?.getBoundingClientRect()
+                          const ox =
+                            cardRect && cardRect.width > 0 && e.clientX > 0
+                              ? (e.clientX - cardRect.left) / cardRect.width
+                              : 0.35
+                          setSessionWave((prev) => ({
+                            key: prev.key + 1,
+                            origin: { x: ox, y: 0.96 },
+                          }))
                           setSelectedSessionId(session.id)
                         }}
                       >

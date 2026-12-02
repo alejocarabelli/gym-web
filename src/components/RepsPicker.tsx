@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { playDetentTick, unlockAudio } from '../services/audioFeedback'
 import { hapticSelection, isIOSDevice } from '../services/haptics'
 import { SliderHapticOverlay } from './SliderHapticOverlay'
 
@@ -110,6 +111,7 @@ export const RepsPicker: React.FC<RepsPickerProps> = ({
         lastEmittedRepsRef.current = next
         lastRepsRef.current = next
         if (fromNativeScroll) hapticSelection()
+        playDetentTick(1.18)
         onChange(next)
       }
     },
@@ -143,6 +145,7 @@ export const RepsPicker: React.FC<RepsPickerProps> = ({
       const idx = Math.max(0, Math.min(maxIndex, Math.floor(trackX / cellWidth)))
       const next = min + idx
       if (next === lastRepsRef.current) return false
+      playDetentTick(1.18)
       lastEmittedRepsRef.current = null
       onChange(next)
       return true
@@ -186,7 +189,9 @@ export const RepsPicker: React.FC<RepsPickerProps> = ({
                 aria-label={`${value} repeticiones`}
                 aria-pressed={dist === 0}
                 onClick={() => {
+                  unlockAudio()
                   hapticSelection()
+                  playDetentTick(1.18)
                   lastEmittedRepsRef.current = null
                   onChange(value)
                 }}

@@ -1,7 +1,7 @@
 import React from 'react'
 import { formatDuration, formatVolume } from '../../services/format'
 import type { WorkoutSummary } from '../../services/workoutSummary'
-import { IconSealCheck } from '../../components/Icons'
+import { PixelCheckBadge, PixelWaveOverlay } from '../../components/PixelWaveOverlay'
 
 interface WorkoutSummaryViewProps {
   name: string
@@ -9,7 +9,7 @@ interface WorkoutSummaryViewProps {
   onDone: () => void
 }
 
-/** RF-22 / L-07 · Post-workout completion summary. */
+/** RF-22 / L-07 · Post-workout completion summary with celebratory Pixel Wave transition. */
 export const WorkoutSummaryView: React.FC<WorkoutSummaryViewProps> = ({
   name,
   summary,
@@ -18,9 +18,17 @@ export const WorkoutSummaryView: React.FC<WorkoutSummaryViewProps> = ({
   return (
     <div className="workout-cover">
       <div className="summary-screen">
+        <PixelWaveOverlay
+          triggerKey={1}
+          durationMs={1150}
+          pixelSize={6}
+          direction="from-origin"
+          origin={{ x: 0.5, y: 0.9 }}
+          variant="celebrate"
+        />
         <div className="summary-screen__body">
           <div className="summary-screen__icon">
-            <IconSealCheck size={76} />
+            <PixelCheckBadge size={78} />
           </div>
           <h1 className="summary-screen__title">{name}</h1>
           <div className="stats-row">

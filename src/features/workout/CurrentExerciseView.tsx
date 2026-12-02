@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react'
+import React, { useEffect, useMemo, useRef, useState } from 'react'
 import {
   LOAD_TYPE_META,
   type PerformedExercise,
@@ -21,6 +21,11 @@ import {
   IconPlus,
   IconTrophy,
 } from '../../components/Icons'
+import {
+  PixelCheckBadge,
+  PixelWaveOverlay,
+  type PixelWaveOrigin,
+} from '../../components/PixelWaveOverlay'
 import { RepsPicker } from '../../components/RepsPicker'
 import { WeightRuler } from '../../components/WeightRuler'
 
@@ -39,7 +44,7 @@ interface CurrentExerciseViewProps {
 
 /**
  * D-129 · Single active exercise view: header, set list with previous values & PR badge,
- * and editor card (WeightRuler + RepsPicker + 56px "Completar serie N" CTA).
+ * and editor card (WeightRuler + RepsPicker + 56px "Completar serie N" CTA with Pixel Wave transition).
  */
 export const CurrentExerciseView: React.FC<CurrentExerciseViewProps> = ({
   workoutId,
@@ -55,6 +60,16 @@ export const CurrentExerciseView: React.FC<CurrentExerciseViewProps> = ({
 }) => {
   const { data, exerciseById } = useApp()
   const [focusedSetId, setFocusedSetId] = useState<string | null>(null)
+  const [waveBySet, setWaveBySet] = useState<Record<string, number>>({})
+  const [editorWave, setEditorWave] = useState<{ key: number; origin: PixelWaveOrigin }>({
+    key: 0,
+    origin: { x: 0.5, y: 0.9 },
+  })
+  const [doneWave, setDoneWave] = useState<{ key: number; origin: PixelWaveOrigin }>({
+    key: 0,
+    origin: { x: 0.5, y: 0.85 },
+  })
+  const editorCardRef = useRef<HTMLDivElement | null>(null)
 
   const exercise = performed.exerciseId ? exerciseById.get(performed.exerciseId) : undefined
   const nextExModel = nextExercise?.exerciseId
@@ -89,7 +104,25 @@ export const CurrentExerciseView: React.FC<CurrentExerciseViewProps> = ({
 
   const selectedNumber = selectedSet ? sets.findIndex((s) => s.id === selectedSet.id) + 1 : 0
 
-  const handleToggle = (setId: string) => {
+  const handleToggle = (setId: string, pressEvent?: React.MouseEvent<HTMLButtonElement>) => {
+    const target = sets.find((s) => s.id === setId)
+    if (target && !target.isCompleted) {
+      setWaveBySet((prev) => ({ ...prev, [setId]: (prev[setId] ?? 0) + 1 }))
+      let pressOrigin: PixelWaveOrigin = { x: 0.5, y: 0.88 }
+      const cardRect = editorCardRef.current?.getBoundingClientRect()
+      if (pressEvent && cardRect && cardRect.width > 0 && cardRect.height > 0 && pressEvent.clientX > 0) {
+        pressOrigin = {
+          x: (pressEvent.clientX - cardRect.left) / cardRect.width,
+          y: (pressEvent.clientY - cardRect.top) / cardRect.height,
+        }
+      }
+      const remainingAfter = sets.filter((s) => !s.isCompleted && s.id !== setId).length
+      if (remainingAfter === 0) {
+        setDoneWave((prev) => ({ key: prev.key + 1, origin: { x: pressOrigin.x, y: 0.85 } }))
+      } else {
+        setEditorWave((prev) => ({ key: prev.key + 1, origin: pressOrigin }))
+      }
+    }
     onToggleSet(setId)
     setFocusedSetId(null)
   }
@@ -147,6 +180,13 @@ export const CurrentExerciseView: React.FC<CurrentExerciseViewProps> = ({
               key={set.id}
               className={`set-row ${isSelected ? 'set-row--selected' : ''}`}
             >
+              <PixelWaveOverlay
+                triggerKey={waveBySet[set.id] ?? 0}
+                durationMs={740}
+                pixelSize={4}
+                direction="left-to-right"
+                variant="subtle"
+              />
               <button
                 type="button"
                 className="set-row__select"
@@ -215,7 +255,15 @@ export const CurrentExerciseView: React.FC<CurrentExerciseViewProps> = ({
 
       {/* Editor / Completed Card */}
       {selectedSet ? (
-        <div className="editor-card">
+        <div ref={editorCardRef} className="editor-card">
+          <PixelWaveOverlay
+            triggerKey={editorWave.key}
+            durationMs={880}
+            pixelSize={4.5}
+            direction="from-origin"
+            origin={editorWave.origin}
+            variant="card"
+          />
           {usesWeight && exercise && (
             <WeightRuler
               key={`w-${selectedSet.id}`}
@@ -248,7 +296,7 @@ export const CurrentExerciseView: React.FC<CurrentExerciseViewProps> = ({
             <button
               type="button"
               className="btn-primary btn-primary--solid"
-              onClick={() => handleToggle(selectedSet.id)}
+              onClick={(e) => handleToggle(selectedSet.id, e)}
             >
               Completar serie {selectedNumber}
             </button>
@@ -266,8 +314,16 @@ export const CurrentExerciseView: React.FC<CurrentExerciseViewProps> = ({
         </div>
       ) : (
         <div className="exercise-done-card">
+          <PixelWaveOverlay
+            triggerKey={Math.max(1, doneWave.key)}
+            durationMs={960}
+            pixelSize={5}
+            direction="from-origin"
+            origin={doneWave.origin}
+            variant="celebrate"
+          />
           <div className="exercise-done-card__badge">
-            <IconCheckCircleFill size={22} />
+            <PixelCheckBadge size={24} />
             <span>Ejercicio completo</span>
           </div>
           {nextExercise ? (

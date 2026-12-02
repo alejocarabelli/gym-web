@@ -1,6 +1,7 @@
-import React, { useEffect, useRef } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import { activityLevel } from '../services/activity'
 import { dayKey, startOfDay } from '../services/calendar'
+import { hapticSelection } from '../services/haptics'
 
 interface ActivityGridProps {
   weeks: number[][]
@@ -11,7 +12,7 @@ interface ActivityGridProps {
   now?: number
 }
 
-/** RF-24, L-04, D-120, D-123: 12-week compact or 26-week scrollable activity grid. */
+/** RF-24, L-04, D-120, D-123: 12-week compact or 26-week scrollable activity grid with diagonal Pixel Wave ripple. */
 export const ActivityGrid: React.FC<ActivityGridProps> = ({
   weeks,
   setsMap,
@@ -21,6 +22,7 @@ export const ActivityGrid: React.FC<ActivityGridProps> = ({
   now = Date.now(),
 }) => {
   const scrollRef = useRef<HTMLDivElement | null>(null)
+  const [waveKey, setWaveKey] = useState(1)
   const todayStart = startOfDay(now)
   const todayKey = dayKey(todayStart)
 
@@ -43,31 +45,44 @@ export const ActivityGrid: React.FC<ActivityGridProps> = ({
       ? `1 día entrenado en ${weeksLabel}`
       : `${activeDaysCount} días entrenados en ${weeksLabel}`
 
+  const totalCols = weeks.length
+
   const content = (
     <div
-      className="activity-grid"
+      key={waveKey}
+      className="activity-grid activity-grid--wave"
       style={{ gap: `${spacing}px` }}
       role="img"
       aria-label={`Actividad: ${ariaValue}`}
+      onClick={() => {
+        hapticSelection()
+        setWaveKey((k) => k + 1)
+      }}
     >
-      {weeks.map((week) => (
+      {weeks.map((week, colIdx) => (
         <div key={week[0]} className="activity-grid__col" style={{ gap: `${spacing}px` }}>
-          {week.map((day) => {
+          {week.map((day, rowIdx) => {
             const key = dayKey(day)
             const isToday = key === todayKey
             const isFuture = day > todayStart
             const level = activityLevel(setsMap.get(key))
+            // Diagonal pixel wave propagates cleanly across visible columns (right-biased for 26-week grid)
+            const visibleCol = totalCols > 14 ? Math.max(0, colIdx - (totalCols - 14)) : colIdx
+            const delayMs = (visibleCol + rowIdx * 0.7) * 18
             return (
               <div
                 key={key}
                 className={`activity-grid__cell activity-grid__cell--${level} ${
                   isToday ? 'activity-grid__cell--today' : ''
                 } ${isFuture ? 'activity-grid__cell--future' : ''}`}
-                style={{
-                  width: `${cellSize}px`,
-                  height: `${cellSize}px`,
-                  borderRadius: `${Math.max(2, Math.round(cellSize * 0.28))}px`,
-                }}
+                style={
+                  {
+                    width: `${cellSize}px`,
+                    height: `${cellSize}px`,
+                    borderRadius: `${Math.max(2, Math.round(cellSize * 0.28))}px`,
+                    '--wave-delay': `${Math.round(delayMs)}ms`,
+                  } as React.CSSProperties
+                }
               />
             )
           })}

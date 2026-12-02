@@ -6,6 +6,7 @@ import { RoutinesView } from './features/routines/RoutinesView'
 import { OnboardingView } from './features/today/OnboardingView'
 import { TodayView } from './features/today/TodayView'
 import { WorkoutView } from './features/workout/WorkoutView'
+import { initButtonFX } from './services/buttonFX'
 import { initIOSHaptics } from './services/haptics'
 import { AppProvider, type AppTab, useApp } from './store/AppContext'
 
@@ -69,7 +70,14 @@ const RootShell: React.FC = () => {
 }
 
 export default function App() {
-  useEffect(() => initIOSHaptics(), [])
+  useEffect(() => {
+    const stopHaptics = initIOSHaptics()
+    const stopButtonFX = initButtonFX()
+    return () => {
+      stopHaptics()
+      stopButtonFX()
+    }
+  }, [])
   return (
     <AppProvider>
       <RootShell />

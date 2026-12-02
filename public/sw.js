@@ -1,4 +1,4 @@
-const CACHE_NAME = 'gym-web-v11'
+const CACHE_NAME = 'gym-web-v12'
 const APP_SHELL = [
   './',
   './index.html',
