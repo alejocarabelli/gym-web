@@ -16,22 +16,31 @@ import {
 } from '../../services/workoutService'
 import { makeWorkoutSummary } from '../../services/workoutSummary'
 import { computeDailyStreak } from '../../services/streak'
+import {
+  computeWeeklyWrapped,
+  getFeaturedWeeklyEvent,
+  markWrappedEventSeen,
+} from '../../services/weeklyWrapped'
 import { hapticImpact, hapticSelection } from '../../services/haptics'
 import { useApp } from '../../store/AppContext'
 import { ActivityGrid } from '../../components/ActivityGrid'
 import {
   IconCheck,
   IconCheckCircleFill,
+  IconChevronRight,
   IconEllipsis,
   IconFlame,
   IconPlus,
   IconRoutines,
+  IconSparkles,
   IconStopwatch,
+  IconX,
 } from '../../components/Icons'
 import { InstallBanner } from '../../components/InstallBanner'
 import { PixelWaveOverlay, type PixelWaveOrigin } from '../../components/PixelWaveOverlay'
 import { SessionDock } from '../../components/SessionDock'
 import { ActionSheet } from '../../components/Sheet'
+import { WeeklyWrappedModal } from '../wrapped/WeeklyWrappedModal'
 
 /**
  * Pestaña Hoy (RF-09, RF-10, RF-11, RF-21, RF-24, RF-38, D-119, D-120).
@@ -48,6 +57,8 @@ export const TodayView: React.FC = () => {
 
   const [selectedSessionId, setSelectedSessionId] = useState<string | null>(null)
   const [extraSessionCount, setExtraSessionCount] = useState<number | null>(null)
+  const [wrappedWeekStart, setWrappedWeekStart] = useState<number | null>(null)
+  const [dismissedEventId, setDismissedEventId] = useState<string | null>(null)
   const [sessionWave, setSessionWave] = useState<{ key: number; origin: PixelWaveOrigin }>({
     key: 0,
     origin: { x: 0.35, y: 0.96 },
@@ -164,6 +175,23 @@ export const TodayView: React.FC = () => {
     () => computeDailyStreak(data.workouts, now),
     [data.workouts, now],
   )
+  const featuredEvent = useMemo(() => {
+    const ev = getFeaturedWeeklyEvent(data.workouts, data.weeklyGoals, weekStartsOnMonday, now)
+    if (!ev || ev.seenId === dismissedEventId) return null
+    return ev
+  }, [data.workouts, data.weeklyGoals, weekStartsOnMonday, now, dismissedEventId])
+
+  const wrappedData = useMemo(() => {
+    if (wrappedWeekStart === null) return null
+    return computeWeeklyWrapped(
+      data.workouts,
+      data.exercises,
+      data.weeklyGoals,
+      weekStartsOnMonday,
+      wrappedWeekStart,
+      now,
+    )
+  }, [wrappedWeekStart, data.workouts, data.exercises, data.weeklyGoals, weekStartsOnMonday, now])
 
   const handleStartSession = () => {
     if (!selectedSession) return
@@ -245,6 +273,45 @@ export const TodayView: React.FC = () => {
             </div>
             <ActivityGrid weeks={weeks} setsMap={setsMap} cellSize={12} spacing={3} now={now} />
           </section>
+
+          {/* Automatic Weekly Wrapped Event Banner (appears on goal completion or new-week drop) */}
+          {featuredEvent && !activeWorkout && (
+            <div className="wrapped-event-banner">
+              <div className="wrapped-entry-card__glow" aria-hidden="true" />
+              <button
+                type="button"
+                className="wrapped-event-banner__open"
+                onClick={() => {
+                  hapticImpact()
+                  markWrappedEventSeen(featuredEvent.seenId)
+                  setDismissedEventId(featuredEvent.seenId)
+                  setWrappedWeekStart(featuredEvent.weekStart)
+                }}
+              >
+                <span className="wrapped-entry-card__icon">
+                  <IconSparkles size={18} />
+                </span>
+                <span className="wrapped-entry-card__copy">
+                  <span className="wrapped-entry-card__kicker">{featuredEvent.badge}</span>
+                  <span className="wrapped-entry-card__title">{featuredEvent.title}</span>
+                  <span className="wrapped-entry-card__sub">{featuredEvent.subtitle}</span>
+                </span>
+                <IconChevronRight size={17} />
+              </button>
+              <button
+                type="button"
+                className="wrapped-event-banner__close"
+                aria-label="Ocultar aviso de resumen semanal"
+                onClick={() => {
+                  hapticSelection()
+                  markWrappedEventSeen(featuredEvent.seenId)
+                  setDismissedEventId(featuredEvent.seenId)
+                }}
+              >
+                <IconX size={15} />
+              </button>
+            </div>
+          )}
 
           {/* Main content: InProgress, DoneForToday resting state, Suggested session, or Empty state */}
           {activeWorkout ? (
@@ -568,6 +635,12 @@ export const TodayView: React.FC = () => {
             },
           },
         ]}
+      />
+
+      <WeeklyWrappedModal
+        open={wrappedWeekStart !== null}
+        data={wrappedData}
+        onClose={() => setWrappedWeekStart(null)}
       />
     </div>
   )

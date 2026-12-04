@@ -1,7 +1,9 @@
 import React, { useMemo, useState } from 'react'
 import { buildWeeksFromStart, countedWorkouts, setsPerDay } from '../../services/activity'
 import { formatDay } from '../../services/format'
+import { hapticImpact, hapticSelection } from '../../services/haptics'
 import { computeDailyStreak, computeStreak } from '../../services/streak'
+import { availableWrappedWeeks, computeWeeklyWrapped } from '../../services/weeklyWrapped'
 import { completedSetsOfWorkout } from '../../services/workoutService'
 import { useApp } from '../../store/AppContext'
 import { ActivityGrid } from '../../components/ActivityGrid'
@@ -11,8 +13,10 @@ import {
   IconGear,
   IconPencil,
   IconPlus,
+  IconSparkles,
 } from '../../components/Icons'
 import { SettingsView } from '../settings/SettingsView'
+import { WeeklyWrappedModal } from '../wrapped/WeeklyWrappedModal'
 import { ExerciseDetailView } from './ExerciseDetailView'
 import { ManualWorkoutView } from './ManualWorkoutView'
 import { WorkoutDetailView } from './WorkoutDetailView'
@@ -22,15 +26,16 @@ type ProgressRoute =
   | { screen: 'workout'; workoutId: string; editOnOpen?: boolean }
   | { screen: 'exercise'; exerciseId: string; fromWorkoutId: string }
 
-/** RF-24, RF-25, RF-26, RF-36, D-123 · Progress tab with 26-week grid, daily & weekly streaks, and workout history. */
+/** RF-24, RF-25, RF-26, RF-36, D-123 · Progress tab with 26-week grid, daily & weekly streaks, Weekly Wrapped, and history. */
 export const ProgressView: React.FC = () => {
   const { data } = useApp()
   const [route, setRoute] = useState<ProgressRoute>({ screen: 'home' })
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [manualOpen, setManualOpen] = useState(false)
+  const [wrappedWeekStart, setWrappedWeekStart] = useState<number | null>(null)
 
   const weekStartsOnMonday = data.preferences.weekStartsOnMonday
-  const now = Date.now()
+  const [now] = useState(() => Date.now())
 
   const historyList = useMemo(
     () =>
@@ -51,6 +56,23 @@ export const ProgressView: React.FC = () => {
     () => computeStreak(data.workouts, data.weeklyGoals, weekStartsOnMonday, now),
     [data.workouts, data.weeklyGoals, weekStartsOnMonday, now],
   )
+
+  const wrappedWeeks = useMemo(
+    () => availableWrappedWeeks(data.workouts, weekStartsOnMonday, now),
+    [data.workouts, weekStartsOnMonday, now],
+  )
+
+  const wrappedData = useMemo(() => {
+    if (wrappedWeekStart === null) return null
+    return computeWeeklyWrapped(
+      data.workouts,
+      data.exercises,
+      data.weeklyGoals,
+      weekStartsOnMonday,
+      wrappedWeekStart,
+      now,
+    )
+  }, [wrappedWeekStart, data.workouts, data.exercises, data.weeklyGoals, weekStartsOnMonday, now])
 
   if (route.screen === 'exercise') {
     return (
@@ -166,6 +188,56 @@ export const ProgressView: React.FC = () => {
           </div>
         </div>
 
+        {/* Weekly Wrapped Event Entry Card */}
+        {wrappedWeeks.length > 0 && (
+          <div className="list-section">
+            <div className="wrapped-entry-card">
+              <div className="wrapped-entry-card__glow" aria-hidden="true" />
+              <button
+                type="button"
+                className="wrapped-entry-card__main"
+                onClick={() => {
+                  hapticImpact()
+                  setWrappedWeekStart(wrappedWeeks[0].weekStart)
+                }}
+              >
+                <div className="wrapped-entry-card__icon">
+                  <IconSparkles size={20} />
+                </div>
+                <div className="wrapped-entry-card__copy">
+                  <span className="wrapped-entry-card__kicker">EVENTO SEMANAL</span>
+                  <span className="wrapped-entry-card__title">Tu semana en Gym</span>
+                  <span className="wrapped-entry-card__sub">
+                    {wrappedWeeks[0].label} · {wrappedWeeks[0].rangeLabel}
+                  </span>
+                </div>
+                <span className="wrapped-entry-card__cta">
+                  <span>Ver</span>
+                  <IconChevronRight size={15} />
+                </span>
+              </button>
+
+              {wrappedWeeks.length > 1 && (
+                <div className="wrapped-entry-card__weeks">
+                  {wrappedWeeks.slice(0, 4).map((wk) => (
+                    <button
+                      key={wk.weekKey}
+                      type="button"
+                      className="wrapped-week-chip"
+                      onClick={() => {
+                        hapticSelection()
+                        setWrappedWeekStart(wk.weekStart)
+                      }}
+                    >
+                      {wk.label}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+
         <div className="list-section">
           <div className="list-section__header">Historial</div>
           <div className="list-group">
@@ -218,6 +290,12 @@ export const ProgressView: React.FC = () => {
         onCreate={(workoutId) =>
           setRoute({ screen: 'workout', workoutId, editOnOpen: true })
         }
+      />
+
+      <WeeklyWrappedModal
+        open={wrappedWeekStart !== null}
+        data={wrappedData}
+        onClose={() => setWrappedWeekStart(null)}
       />
     </div>
   )

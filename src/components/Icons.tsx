@@ -215,3 +215,29 @@ export const IconFlame: React.FC<IconProps> = ({ size = 14, className }) => (
     <path d="M12.8 2.2c.2 2.4-.8 4.2-2.1 5.7-.9 1-1.8 2-2.1 3.4-.5-.6-.8-1.5-.8-2.5-1.8 1.5-3.1 3.8-3.1 6.3 0 4 3.2 7.1 7.3 7.1 4.1 0 7.3-3.1 7.3-7.3 0-3.1-1.7-5.7-3.4-8-.9-1.2-1.9-2.7-3.1-4.7Zm-.8 16.6c-1.7 0-3-1.3-3-3 0-1.3.8-2.4 2-3.4.1 1 .7 1.7 1.4 2.1.3-.7.5-1.3.5-2 1.2 1 2.1 2.1 2.1 3.3 0 1.7-1.3 3-3 3Z" />
   </svg>
 )
+
+export const IconSparkles: React.FC<IconProps> = ({ size = 18, className }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden="true">
+    <path d="M11 2.5c.3 4.3 2.2 6.2 6.5 6.5-4.3.3-6.2 2.2-6.5 6.5-.3-4.3-2.2-6.2-6.5-6.5 4.3-.3 6.2-2.2 6.5-6.5Zm7.2 11.2c.2 2.2 1.1 3.1 3.3 3.3-2.2.2-3.1 1.1-3.3 3.3-.2-2.2-1.1-3.1-3.3-3.3 2.2-.2 3.1-1.1 3.3-3.3ZM5.6 15.2c.1 1.4.8 2.1 2.2 2.2-1.4.1-2.1.8-2.2 2.2-.1-1.4-.8-2.1-2.2-2.2 1.4-.1 2.1-.8 2.2-2.2Z" />
+  </svg>
+)
+
+export const IconPause: React.FC<IconProps> = ({ size = 16, className }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden="true">
+    <rect x="6" y="4.5" width="4.2" height="15" rx="1.6" />
+    <rect x="13.8" y="4.5" width="4.2" height="15" rx="1.6" />
+  </svg>
+)
+
+export const IconPlay: React.FC<IconProps> = ({ size = 16, className }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden="true">
+    <path d="M7.5 5.1c0-1.1 1.2-1.8 2.1-1.2l10.2 6.9c.8.5.8 1.8 0 2.3L9.6 20c-.9.6-2.1-.1-2.1-1.2V5.1Z" />
+  </svg>
+)
+
+export const IconRefresh: React.FC<IconProps> = ({ size = 16, className }) => (
+  <svg {...base(size, 2.2)} className={className}>
+    <path d="M20 12a8 8 0 1 1-2.35-5.65L20 8.5" />
+    <path d="M20 4v4.5h-4.5" />
+  </svg>
+)

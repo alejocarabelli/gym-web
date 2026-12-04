@@ -32,6 +32,11 @@ import {
   toggleSetCompletion,
 } from '../workoutService'
 import { makeWorkoutSummaryFromValues } from '../workoutSummary'
+import {
+  availableWrappedWeeks,
+  computeWeeklyWrapped,
+  formatPctDelta,
+} from '../weeklyWrapped'
 
 const catalog = catalogJson as CatalogFile
 
@@ -600,4 +605,115 @@ describe('Workout date editing (updateWorkoutDate & isValidLocalDateInput)', () 
     expect(wToday.endedAt! - wToday.startedAt).toBe(50 * 60 * 1000)
   })
 })
+
+describe('Weekly Wrapped analytics (percentages, PRs & fun stats)', () => {
+  it('computes per-exercise weight & reps % progress, hours delta, PRs, muscle shares, and fun comparisons', () => {
+    const synced = syncCatalog(createEmptyAppData(1000), catalog, 1000)
+    const bench = synced.exercises.find((e) => e.catalogKey === 'bench-press')!
+    const squat = synced.exercises.find((e) => e.catalogKey === 'back-squat')!
+
+    const prevMon = localDate(2026, 11, 23, 20, 0) // Last week (Mon Nov 23)
+    const curMon = localDate(2026, 11, 30, 20, 15) // Current week (Mon Nov 30)
+    const curWed = localDate(2026, 12, 2, 20, 30) // Current week (Wed Dec 2)
+    const now = localDate(2026, 12, 3, 18, 0)
+
+    const workouts = [
+      {
+        id: 'w-prev',
+        startedAt: prevMon,
+        endedAt: prevMon + 50 * 60_000, // 50 min
+        sessionName: 'Empuje',
+        sourceSessionId: null,
+        restEndsAt: null,
+        isManualEntry: false,
+        exercises: [
+          {
+            id: 'p1',
+            order: 0,
+            restSeconds: 120,
+            exerciseId: bench.id,
+            sets: [
+              { id: 's1', order: 0, weightKg: 80, reps: 8, isCompleted: true, completedAt: prevMon + 600_000 },
+              { id: 's2', order: 1, weightKg: 80, reps: 8, isCompleted: true, completedAt: prevMon + 900_000 },
+            ],
+          },
+        ],
+      },
+      {
+        id: 'w-cur1',
+        startedAt: curMon,
+        endedAt: curMon + 60 * 60_000, // 60 min
+        sessionName: 'Empuje',
+        sourceSessionId: null,
+        restEndsAt: null,
+        isManualEntry: false,
+        exercises: [
+          {
+            id: 'p2',
+            order: 0,
+            restSeconds: 120,
+            exerciseId: bench.id,
+            sets: [
+              { id: 's3', order: 0, weightKg: 90, reps: 10, isCompleted: true, completedAt: curMon + 600_000 },
+              { id: 's4', order: 1, weightKg: 90, reps: 10, isCompleted: true, completedAt: curMon + 900_000 },
+            ],
+          },
+        ],
+      },
+      {
+        id: 'w-cur2',
+        startedAt: curWed,
+        endedAt: curWed + 40 * 60_000, // 40 min -> total 100 min (+100% vs 50 min)
+        sessionName: 'Pierna',
+        sourceSessionId: null,
+        restEndsAt: null,
+        isManualEntry: false,
+        exercises: [
+          {
+            id: 'p3',
+            order: 0,
+            restSeconds: 120,
+            exerciseId: squat.id,
+            sets: [
+              { id: 's5', order: 0, weightKg: 100, reps: 8, isCompleted: true, completedAt: curWed + 600_000 },
+              { id: 's6', order: 1, weightKg: 100, reps: 8, isCompleted: true, completedAt: curWed + 900_000 },
+              { id: 's7', order: 2, weightKg: 100, reps: 8, isCompleted: true, completedAt: curWed + 1200_000 },
+            ],
+          },
+        ],
+      },
+    ]
+
+    const curWeekStart = startOfWeek(curMon, true)
+    const goals = setWeeklyGoal([], 4, true, prevMon)
+    const wrapped = computeWeeklyWrapped(workouts, synced.exercises, goals, true, curWeekStart, now)
+
+    expect(wrapped.activeDays).toBe(2)
+    expect(wrapped.totalDurationMs).toBe(100 * 60_000)
+    expect(wrapped.durationDeltaPct).toBeCloseTo(100, 1) // 50 -> 100 min = +100%
+    expect(wrapped.totalReps).toBe(44) // 20 bench + 24 squat
+    expect(wrapped.repsDeltaPct).toBeCloseTo(175, 1) // 16 -> 44 reps = +175%
+    expect(wrapped.totalVolumeKg).toBe(4200) // 1800 + 2400
+
+    const benchProg = wrapped.exercises.find((e) => e.exerciseId === bench.id)!
+    expect(benchProg.weightDeltaPct).toBeCloseTo(12.5, 1) // 80 -> 90 kg = +12.5%
+    expect(benchProg.repsDeltaPct).toBeCloseTo(25, 1) // 16 -> 20 reps = +25%
+    expect(benchProg.isPR).toBe(true)
+    expect(formatPctDelta(benchProg.weightDeltaPct)).toBe('+12,5%')
+
+    const squatProg = wrapped.exercises.find((e) => e.exerciseId === squat.id)!
+    expect(squatProg.baselineKind).toBe('firstTime')
+    expect(squatProg.weightDeltaPct).toBeNull()
+
+    expect(wrapped.topGainer?.exerciseId).toBe(bench.id)
+    expect(wrapped.favoriteTimeTag).toBe('Guerrero Nocturno')
+    expect(wrapped.heaviestDay?.name).toBe('Pierna')
+    expect(wrapped.mostTrainedExercise?.name).toBe(squat.name)
+    expect(wrapped.kgPerMinute).toBe(42)
+
+    const weeks = availableWrappedWeeks(workouts, true, now)
+    expect(weeks.map((w) => w.label)).toEqual(['Esta semana', 'Semana pasada'])
+  })
+})
+
 
